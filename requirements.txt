@@ -1,0 +1,54 @@
+<context>
+Imagine you are a Full stack developer and you are to design a movie ticket booking system and the frontend is being developed by another developer using reactJS, your job is to create the backend and once the Frontend job finishes you should integrate the Backend into a fully running web application.
+</context>
+
+
+<objective>
+- The objective of this assignment is to design and implement a backend system that simulates a real world application of movie ticket booking system.
+- The system must demonstrate core backend engineering concepts including structured architecture(MVC), database integration, caching using Redis, a real-time/event-driven processing and basic AI integration.
+</objective>
+
+<requirements>
+- The implementation must include a minimum of 5 APIs and a maximum of 7 APIs where each of the API demonstrates:
+	-> Input Validation
+	-> Business logic (beyond CRUD)
+	-> Database Integration
+	-> Redis usage
+	-> Event-driven or real-time behavior (atleast one API)
+</requirements>
+
+<required_apis>
+1. Get movie and shows
+	Input: none
+	logic: fetch movie and show data from database
+		cache results in redis
+2. Get available seats
+	input: show_id
+	logic: fetch seat availability from database
+		cache results
+3. lock seats
+	input: show_id, seat_ids
+	logic: Temporarily lock seats using redis
+		set expiry for locks
+4. Book Tickets
+	input: user_id, seat_ids, show_id
+	logic: validate seat locks
+		confirm booking
+		update database
+		release locks
+5. cancel booking
+	input: booking_id
+	logic: update booking status
+		release seats
+6. Booking confirmation Event
+	Input: booking_id
+	logic: trigger real-time confirmation event
+7. AI movie recommendation 
+	input: user_id
+	logic: recommended movies based on booking trends
+</required_apis>
+
+
+<instructions>
+make the backend according to the above mentioned requirements and include the functionality from required_apis, initialize a git repository and download packages that are required, and if any improvements are required let me know.
+</instructions>  

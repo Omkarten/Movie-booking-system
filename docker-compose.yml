@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mbs-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mbs
+      POSTGRES_PASSWORD: mbs_password
+      POSTGRES_DB: movie_booking
+    ports:
+      - "5433:5432"
+    volumes:
+      - mbs-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mbs -d movie_booking"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: mbs-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--notify-keyspace-events", "Kgx"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - mbs-redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mbs-pgdata:
+  mbs-redisdata:
