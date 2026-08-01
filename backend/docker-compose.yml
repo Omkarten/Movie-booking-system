@@ -1,3 +1,8 @@
+# Explicit project name so the container and volume names do not depend on the
+# directory compose is invoked from. Without it, moving this file into backend/
+# silently orphans containers created when it lived at the repo root.
+name: mbs
+
 services:
   postgres:
     image: postgres:16-alpine

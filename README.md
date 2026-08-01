@@ -5,24 +5,25 @@ React (Vite) frontend, in one repository.
 
 ```
 backend/    Express MVC API - Postgres, Redis, Socket.IO   -> http://localhost:4000
-frontend/   SilverScreen React UI - Vite, Tailwind         -> http://localhost:3000
+frontend/   SilverScreen React UI - Vite, Tailwind         -> http://localhost:5173
 ```
 
 Each side keeps its own `package.json` and is installed and run independently.
 
 ## Prerequisites
 
-Node 20+ and Docker. On this machine Docker needs `sudo` (the user is not in the
-`docker` group), so the datastores must be started by hand:
+Node 20+ and Docker.
 
 ```bash
 cd backend
-sudo docker compose up -d      # Postgres on :5433, Redis on :6380
+docker compose up -d      # Postgres on :5433, Redis on :6380
 ```
 
-The non-default ports are deliberate: **4000** for the API (3000 belongs to the Vite
-dev server), **5433** and **6380** so a locally installed Postgres/Redis is not
-shadowed.
+The non-default ports are deliberate: **5433** and **6380** so a locally installed
+Postgres or Redis is not shadowed, and **4000** for the API. The UI runs on Vite's
+default **5173**; port 3000 is avoided because it is commonly occupied (on this
+machine, by Grafana). If you move the UI port, update `CORS_ORIGIN` in
+`backend/.env` to match.
 
 ## Running
 
@@ -39,7 +40,7 @@ npm run dev            # http://localhost:4000
 # terminal 2 - UI
 cd frontend
 npm install
-npm run dev            # http://localhost:3000
+npm run dev            # http://localhost:5173
 ```
 
 The Vite dev server proxies `/api` and `/socket.io` to port 4000, so the browser

@@ -354,7 +354,7 @@ function notifySubscribers(event) {
 }
 
 let socket = null;
-/** Server events are deduped by id: booking creation and API #6 can both announce the same booking. */
+/** Dedupe keys of server events already delivered to subscribers (see `eventIdentity`). */
 const seenEventIds = new Set();
 
 /**
@@ -368,10 +368,30 @@ function labelsFromEventPayload(payload = {}) {
   return [];
 }
 
-function isDuplicateEvent(eventId) {
-  if (!eventId) return false;
-  if (seenEventIds.has(eventId)) return true;
-  seenEventIds.add(eventId);
+/**
+ * Dedupe key for a server event.
+ *
+ * NOT `evt.eventId`. A booking is announced TWICE by design: `createBooking`
+ * publishes `booking.confirmed` itself, and `bookTickets` then replays it
+ * through API #6 so a client that missed the live push still gets it. The
+ * backend stamps a fresh `eventId` on every publish (`publishBookingEvent` in
+ * `event.service.js`), so keying on the envelope id deduped nothing and every
+ * booking raised two identical toasts.
+ *
+ * The stable identity is "this kind of event, for this booking". `eventId` is
+ * only the fallback for a payload that carries no booking id at all.
+ */
+function eventIdentity(kind, evt, payload) {
+  const bookingId = payload?.booking_id ?? evt?.bookingId;
+  return bookingId === null || bookingId === undefined
+    ? `${kind}:event:${evt?.eventId}`
+    : `${kind}:booking:${bookingId}`;
+}
+
+function isDuplicateEvent(identity) {
+  if (!identity) return false;
+  if (seenEventIds.has(identity)) return true;
+  seenEventIds.add(identity);
   if (seenEventIds.size > 200) seenEventIds.delete(seenEventIds.values().next().value);
   return false;
 }
@@ -398,8 +418,8 @@ function ensureSocket() {
   });
 
   socket.on('booking:confirmed', (evt) => {
-    if (isDuplicateEvent(evt?.eventId)) return;
     const payload = evt?.payload ?? {};
+    if (isDuplicateEvent(eventIdentity('confirmed', evt, payload))) return;
     const labels = labelsFromEventPayload(payload);
     markLocalBookingStatus(payload.booking_id ?? evt?.bookingId, 'CONFIRMED');
     notifySubscribers({
@@ -416,8 +436,8 @@ function ensureSocket() {
   });
 
   socket.on('booking:cancelled', (evt) => {
-    if (isDuplicateEvent(evt?.eventId)) return;
     const payload = evt?.payload ?? {};
+    if (isDuplicateEvent(eventIdentity('cancelled', evt, payload))) return;
     const labels = labelsFromEventPayload(payload);
     markLocalBookingStatus(payload.booking_id ?? evt?.bookingId, 'CANCELLED');
     notifySubscribers({

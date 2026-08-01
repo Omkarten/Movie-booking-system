@@ -11,7 +11,7 @@ function int(name, fallback) {
 export const env = {
   port: int('PORT', 4000),
   nodeEnv: process.env.NODE_ENV ?? 'development',
-  corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:3000',
+  corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
 
   databaseUrl: process.env.DATABASE_URL ?? 'postgresql://mbs:mbs_password@localhost:5433/movie_booking',
   redisUrl: process.env.REDIS_URL ?? 'redis://localhost:6380',
