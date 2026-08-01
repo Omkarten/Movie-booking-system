@@ -1,573 +1,1239 @@
-// Master Movie Catalog Template with Official Movie Poster URLs (TMDB Public CDN - 100% Hotlink Safe)
-const moviePostersMap = {
-  "Oppenheimer": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQf2vVn8zRr7tfjwcHX_9lwDmy6MYmo94b6m3ip6SiXokuTAvLfwXtlca8&s=10",
-  "Avengers: Endgame": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnjhb07sNvtZHH4ZA2V9Co6yDTjdCuX9JDgnOeJhKCdw&s=10",
-  "Interstellar": "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
-  "Dune: Part Two": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0WVJtEdgYM8fssh32QNkEsaQyW8RSJLPS-G5IQL9FdA&s=10",
-  "The Dark Knight": "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
-  "Deadpool & Wolverine": "https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg",
-  "Alien: Romulus": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsRLzmSollYcTA1qbT976JyORJm_deI0j3Fz88FBilGQ&s",
-  "Inside Out 2": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNjiUcuB8tUeT5HhGwPGpFCQwQOS3Xd56GKoel00FIrA&s=10",
-  "Gladiator II": "https://image.tmdb.org/t/p/w500/2cxhvwyEwRlysAmRH4iodkvo0z5.jpg",
-  "Joker: Folie à Deux": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgG4p5fIMA1TjQuaFi38AcgF00Y_wfe4nLCOquPk-agg&s=10",
-  "Wicked": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaRyvxGFNP6Z6qBwLoSj3sd1LjXIRtPoNd9jStN-7LpA&s=10",
-  "Moana 2": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKZG1TTt4TqCk7VrnfjU6O0jCxszIzmtbYSOEGF3KEBA&s=10",
-  "Spider-Man: Across the Spider-Verse": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUPmZAK5127lJbEEQ_mvrpvoFtirMIjBZQfCdx9kPZiQ&s=10",
-  "Top Gun: Maverick": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7AHJOMHQIRGxkt3jr1JQwqL5ZsDxmDoUEEOOh7KUN7g&s=10",
-  "Mufasa: The Lion King": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSm2jIFvjSIrecXzxf_l-3vmPSoJkjJyb0qcrrkdNI0Mw&s=10",
-  "Sonic the Hedgehog 3": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPXGj3wjWzOVbNhh-jVpNm33xnvsURwp4KXphqwZAfFg&s=10",
-  "Kraven the Hunter": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpy0SBWXRbZZMSwXWzwx7Qay4zI2TcmT1GYBPiWZYRKA&s=10",
-  "Avatar 3: Fire and Ash": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMgXh9RQDRg76Bfl5iYBegAJ8UKWNAdA1MDaCwhSO55Q&s=10",
-  "The Batman Part II": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjNgMNCjirxHNX4clHhr_4WZ_5eGNHRIb280I5-ukKLw&s=10",
-  "The Godfather": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGxtrmeJEl-Q1atqoNcvFNdsGIPOudg4e8Y_QOHEPBsg&s=10",
-  "Pulp Fiction": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyvyIEyYnRks6Xd3KzyE-UFcVWxPprUznNqr2l4vhucw&s=10",
-  "The Matrix": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjfbdpHIGZT3fvylEStFHNR9yI_X7ulxrxYHDMzy3wcg&s=10",
-  "Fight Club": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYRG5uCzyjJKGq07hpq6VMv8t8YH-ixyZJWIz7JsXbyQ&s=10",
-  "The Shawshank Redemption": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDwa1Jh6WGSdvovtYq4kyXQRy8yyKi87eX79b31rz43Q&s=10",
-  "Inception": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLkTHANq2zEZHj-HatsMvj-PqspkQ2RHRdn_HOzCQGuQ&s=10",
-  "Everything Everywhere All at Once": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRC3ZKyW7FqditYQUXScXWSe1wZBjY8KDLS6unREZe_Ww&s=10",
-  "Spider-Man: No Way Home": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-7beZPZNvjYdJ14T94X8tA7xLzAkw2hE5v5ipc2GnxQ&s=10",
-  "Blade Runner 2049": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSI7ZT47fzawz6WAHsF00Ve7r98quPsxKGfn6NN0FGjLA&s=10",
-  "Parasite": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2-vd2NLRbKXtusp3vafNQZkDCYqUmcIJlbKlmK6UcLg&s=10",
-  "Whiplash": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnpruvuidYd97dOgak4q2I92gRiusPF1dTr--brD1Mhw&s=10",
-  "Coco": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdDMCid3jPlV9PS9fYcErqhtvXJACE3cD-7NLodeQLsw&s"
-};
+/**
+ * SilverScreen API client.
+ *
+ * This module used to be ~650 lines of hardcoded movies plus a simulated
+ * in-memory Redis. It is now a REAL client for the Express backend, but the
+ * exported `apiService` surface is byte-for-byte compatible with the mock:
+ * same method names, same parameter order, same return shapes. Every page and
+ * component in `src/pages` and `src/components` keeps working untouched, which
+ * is why this file is essentially one big adapter layer.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * WHY AN ADAPTER LAYER AT ALL
+ * ─────────────────────────────────────────────────────────────────────────────
+ * The UI was written against the mock's vocabulary and cannot be changed:
+ *
+ *   - ids are STRINGS, because they round-trip through URL query params
+ *     (`/shows?movie=12`, `/seats?show=34`) and the pages compare them with
+ *     `===` against the raw param value. The backend uses integers.
+ *   - seats are addressed by LABEL ("A4"), because that is what the seat grid,
+ *     the ticket modal and the `?seats=A4,A5` URL carry. The backend addresses
+ *     seats by `show_seats.id` and will silently lock the wrong chair if given
+ *     anything else.
+ *   - `genre` is one "A / B / C" string, `duration` is "3h 00m", `rating` is a
+ *     string — the components render these values directly.
+ *
+ * So: backend shapes go in, mock shapes come out. Each mapping below says why.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * THE 7-API CAP
+ * ─────────────────────────────────────────────────────────────────────────────
+ * The assignment allows exactly seven endpoints and all seven exist. There is
+ * no "list my bookings" endpoint and no "redis stats" endpoint, and adding one
+ * would violate the spec. Both are therefore reconstructed on the client:
+ *
+ *   - `getUserBookings()` is backed by a localStorage journal of bookings made
+ *     in this browser (see LOCAL BOOKING JOURNAL below).
+ *   - `getRedisStats()` / `purgeRedisCache()` are a derived telemetry VIEW built
+ *     from data we already receive: `meta.cached` on every response, and the
+ *     `lock_id` / `expires_at` / `ttl_seconds` / `summary.locked` of live holds.
+ */
 
-const rawMovieTemplates = [
-  // 14 NOW SHOWING (Active Bookable Shows)
-  { title: "Oppenheimer", genre: "Biography / Drama / History", director: "Christopher Nolan", rating: "9.0", duration: "3h 00m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Cillian Murphy", "Emily Blunt", "Matt Damon", "Robert Downey Jr.", "Florence Pugh"] },
-  { title: "Avengers: Endgame", genre: "Action / Sci-Fi / Adventure", director: "Anthony & Joe Russo", rating: "8.7", duration: "3h 01m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Robert Downey Jr.", "Chris Evans", "Mark Ruffalo", "Chris Hemsworth", "Scarlett Johansson"] },
-  { title: "Interstellar", genre: "Sci-Fi / Drama / Adventure", director: "Christopher Nolan", rating: "8.9", duration: "2h 49m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain", "Michael Caine", "Matt Damon"] },
-  { title: "Dune: Part Two", genre: "Action / Adventure / Drama", director: "Denis Villeneuve", rating: "8.8", duration: "2h 46m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Timothée Chalamet", "Zendaya", "Rebecca Ferguson", "Javier Bardem", "Austin Butler"] },
-  { title: "The Dark Knight", genre: "Action / Crime / Drama", director: "Christopher Nolan", rating: "9.0", duration: "2h 32m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Christian Bale", "Heath Ledger", "Aaron Eckhart", "Gary Oldman", "Morgan Freeman"] },
-  { title: "Deadpool & Wolverine", genre: "Action / Comedy / Sci-Fi", director: "Shawn Levy", rating: "8.5", duration: "2h 08m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Ryan Reynolds", "Hugh Jackman", "Emma Corrin", "Morena Baccarin", "Matthew Macfadyen"] },
-  { title: "Alien: Romulus", genre: "Horror / Sci-Fi / Thriller", director: "Fede Alvarez", rating: "8.2", duration: "1h 59m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Cailee Spaeny", "David Jonsson", "Archie Renaux", "Isabela Merced", "Spike Fearn"] },
-  { title: "Inside Out 2", genre: "Animation / Comedy / Family", director: "Kelsey Mann", rating: "8.5", duration: "1h 36m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Amy Poehler", "Maya Hawke", "Kensington Tallman", "Liza Lapira", "Tony Hale"] },
-  { title: "Gladiator II", genre: "Action / Drama / History", director: "Ridley Scott", rating: "8.4", duration: "2h 28m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Paul Mescal", "Pedro Pascal", "Denzel Washington", "Connie Nielsen", "Joseph Quinn"] },
-  { title: "Joker: Folie à Deux", genre: "Crime / Drama / Musical", director: "Todd Phillips", rating: "8.1", duration: "2h 18m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Joaquin Phoenix", "Lady Gaga", "Brendan Gleeson", "Catherine Keener", "Zazie Beetz"] },
-  { title: "Wicked", genre: "Fantasy / Musical / Romance", director: "Jon M. Chu", rating: "8.6", duration: "2h 40m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Cynthia Erivo", "Ariana Grande", "Jonathan Bailey", "Ethan Slater", "Jeff Goldblum"] },
-  { title: "Moana 2", genre: "Animation / Adventure / Family", director: "David G. Derrick Jr.", rating: "8.3", duration: "1h 40m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Auliʻi Cravalho", "Dwayne Johnson", "Alan Tudyk", "Temuera Morrison", "Nicole Scherzinger"] },
-  { title: "Spider-Man: Across the Spider-Verse", genre: "Animation / Action / Sci-Fi", director: "Joaquim Dos Santos", rating: "8.7", duration: "2h 20m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Shameik Moore", "Hailee Steinfeld", "Oscar Isaac", "Jake Johnson", "Daniel Kaluuya"] },
-  { title: "Top Gun: Maverick", genre: "Action / Drama", director: "Joseph Kosinski", rating: "8.7", duration: "2h 10m", status: "NOW_SHOWING", releaseDate: "In Cinemas Now", cast: ["Tom Cruise", "Miles Teller", "Jennifer Connelly", "Jon Hamm", "Glen Powell"] },
+import axios from 'axios';
+import { io } from 'socket.io-client';
 
-  // UPCOMING MOVIES (Coming Soon / Pre-Book)
-  { title: "Mufasa: The Lion King", genre: "Animation / Adventure / Drama", director: "Barry Jenkins", rating: "8.2", duration: "2h 00m", status: "UPCOMING", releaseDate: "Releasing Oct 18, 2026", cast: ["Aaron Pierre", "Kelvin Harrison Jr.", "Seth Rogen", "Billy Eichner", "Beyoncé Knowles-Carter"] },
-  { title: "Sonic the Hedgehog 3", genre: "Action / Adventure / Comedy", director: "Jeff Fowler", rating: "8.1", duration: "1h 49m", status: "UPCOMING", releaseDate: "Releasing Nov 05, 2026", cast: ["Ben Schwartz", "Keanu Reeves", "Jim Carrey", "James Marsden", "Idris Elba"] },
-  { title: "Kraven the Hunter", genre: "Action / Adventure / Sci-Fi", director: "J.C. Chandor", rating: "8.0", duration: "2h 05m", status: "UPCOMING", releaseDate: "Releasing Dec 12, 2026", cast: ["Aaron Taylor-Johnson", "Ariana DeBose", "Fred Hechinger", "Alessandro Nivola", "Russell Crowe"] },
-  { title: "Avatar 3: Fire and Ash", genre: "Action / Sci-Fi / Adventure", director: "James Cameron", rating: "9.1", duration: "3h 15m", status: "UPCOMING", releaseDate: "Releasing Dec 25, 2026", cast: ["Sam Worthington", "Zoe Saldaña", "Sigourney Weaver", "Stephen Lang", "Kate Winslet"] },
-  { title: "The Batman Part II", genre: "Action / Crime / Drama", director: "Matt Reeves", rating: "8.9", duration: "2h 45m", status: "UPCOMING", releaseDate: "Releasing Jan 15, 2027", cast: ["Robert Pattinson", "Zoë Kravitz", "Colin Farrell", "Paul Dano", "Andy Serkis"] },
+/* ══════════════════════════════════════════════════════════════════════════
+ * 1. CONFIGURATION
+ * ════════════════════════════════════════════════════════════════════════ */
 
-  // MUST WATCH
-  { title: "Inception", genre: "Action / Sci-Fi / Thriller", director: "Christopher Nolan", rating: "8.8", duration: "2h 28m", status: "MUST_WATCH", releaseDate: "Must Watch Vault", cast: ["Leonardo DiCaprio", "Joseph Gordon-Levitt", "Elliot Page", "Tom Hardy", "Ken Watanabe"] },
-  { title: "Everything Everywhere All at Once", genre: "Action / Adventure / Comedy", director: "Daniel Kwan", rating: "8.8", duration: "2h 19m", status: "MUST_WATCH", releaseDate: "Must Watch Vault", cast: ["Michelle Yeoh", "Stephanie Hsu", "Ke Huy Quan", "Jamie Lee Curtis", "James Hong"] },
-  { title: "Spider-Man: No Way Home", genre: "Action / Sci-Fi / Adventure", director: "Jon Watts", rating: "8.7", duration: "2h 28m", status: "MUST_WATCH", releaseDate: "Must Watch Vault", cast: ["Tom Holland", "Zendaya", "Benedict Cumberbatch", "Jacob Batalon", "Willem Dafoe"] },
-  { title: "Blade Runner 2049", genre: "Sci-Fi / Mystery / Drama", director: "Denis Villeneuve", rating: "8.7", duration: "2h 44m", status: "MUST_WATCH", releaseDate: "Must Watch Vault", cast: ["Ryan Gosling", "Harrison Ford", "Ana de Armas", "Sylvia Hoeks", "Robin Wright"] },
-  { title: "Parasite", genre: "Drama / Thriller", director: "Bong Joon Ho", rating: "8.9", duration: "2h 12m", status: "MUST_WATCH", releaseDate: "Must Watch Vault", cast: ["Song Kang-ho", "Lee Sun-kyun", "Cho Yeo-jeong", "Choi Woo-shik", "Park So-dam"] },
-  { title: "Whiplash", genre: "Drama / Music", director: "Damien Chazelle", rating: "8.8", duration: "1h 46m", status: "MUST_WATCH", releaseDate: "Must Watch Vault", cast: ["Miles Teller", "J.K. Simmons", "Paul Reiser", "Melissa Benoist", "Austin Stowell"] },
-  { title: "Coco", genre: "Animation / Adventure / Family", director: "Lee Unkrich", rating: "8.6", duration: "1h 45m", status: "MUST_WATCH", releaseDate: "Must Watch Vault", cast: ["Anthony Gonzalez", "Gael García Bernal", "Benjamin Bratt", "Alanna Ubach", "Renée Victor"] },
+/**
+ * Base URL of the Express API.
+ *
+ * Default `http://localhost:4000` matches the backend's own default port, so
+ * the app works with zero configuration. Setting `VITE_API_BASE_URL=""` makes
+ * every request relative, which routes them through the Vite dev proxy
+ * configured in `vite.config.js` (useful behind a reverse proxy, or to dodge
+ * CORS entirely). See `.env.example`.
+ */
+const API_BASE_URL =
+  import.meta.env?.VITE_API_BASE_URL === undefined
+    ? 'http://localhost:4000'
+    : import.meta.env.VITE_API_BASE_URL;
 
-  // TIMELESS CLASSICS
-  { title: "The Godfather", genre: "Crime / Drama", director: "Francis Ford Coppola", rating: "9.2", duration: "2h 55m", status: "TIMELESS_CLASSIC", releaseDate: "Timeless Classic", cast: ["Marlon Brando", "Al Pacino", "James Caan", "Robert Duvall", "Diane Keaton"] },
-  { title: "Pulp Fiction", genre: "Crime / Drama", director: "Quentin Tarantino", rating: "8.9", duration: "2h 34m", status: "TIMELESS_CLASSIC", releaseDate: "Timeless Classic", cast: ["John Travolta", "Samuel L. Jackson", "Uma Thurman", "Bruce Willis", "Ving Rhames"] },
-  { title: "The Matrix", genre: "Action / Sci-Fi", director: "Lana & Lilly Wachowski", rating: "8.7", duration: "2h 16m", status: "TIMELESS_CLASSIC", releaseDate: "Timeless Classic", cast: ["Keanu Reeves", "Laurence Fishburne", "Carrie-Anne Moss", "Hugo Weaving", "Joe Pantoliano"] },
-  { title: "Fight Club", genre: "Drama / Thriller", director: "David Fincher", rating: "8.8", duration: "2h 19m", status: "TIMELESS_CLASSIC", releaseDate: "Timeless Classic", cast: ["Brad Pitt", "Edward Norton", "Helena Bonham Carter", "Meat Loaf", "Jared Leto"] },
-  { title: "The Shawshank Redemption", genre: "Drama", director: "Frank Darabont", rating: "9.3", duration: "2h 22m", status: "TIMELESS_CLASSIC", releaseDate: "Timeless Classic", cast: ["Tim Robbins", "Morgan Freeman", "Bob Gunton", "William Sadler", "Clancy Brown"] }
-];
+/** Socket.IO lives on the same origin as the API. */
+const SOCKET_URL =
+  API_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4000');
 
-// Fill rest of 105 movies dynamically
-const fillTitles = [
-  "Gladiator", "The Prestige", "Se7en", "Saving Private Ryan", "Forrest Gump", "The Green Mile", "Schindler's List",
-  "Lord of the Rings: Fellowship", "Lord of the Rings: Return of the King", "Guardians of the Galaxy Vol 3",
-  "Doctor Strange Multiverse", "Thor Ragnarok", "Iron Man", "Black Panther", "Logan", "Mission Impossible Dead Reckoning",
-  "John Wick Chapter 4", "Mad Max Fury Road", "Casino Royale", "Skyfall", "No Time to Die", "Knives Out", "Glass Onion",
-  "Tenet", "Arrival", "Ex Machina", "Her", "Shutter Island", "Gone Girl", "Zodiac", "Prisoners", "Nightcrawler", "Drive",
-  "Baby Driver", "La La Land", "Soul", "Up", "Finding Nemo", "Toy Story 4", "The Revenant", "Django Unchained",
-  "Inglourious Basterds", "The Wolf of Wall Street", "Catch Me If You Can", "The Truman Show", "Eternal Sunshine",
-  "American Psycho", "The Shining", "A Quiet Place", "The Conjuring", "Hereditary", "Get Out", "Midsommar", "Smile 2"
-];
+/** How long a mapped catalog snapshot is reused before refetching API #1. */
+const CATALOG_SNAPSHOT_TTL_MS = 60_000;
 
-fillTitles.forEach((t, i) => {
-  if (rawMovieTemplates.length < 105) {
-    let cat = "TOP_RATED";
-    if (i % 4 === 0) cat = "UPCOMING";
-    else if (i % 3 === 0) cat = "MUST_WATCH";
-    else if (i % 5 === 0) cat = "TIMELESS_CLASSIC";
-
-    rawMovieTemplates.push({
-      title: t,
-      genre: i % 2 === 0 ? "Action / Sci-Fi" : "Drama / Thriller",
-      director: i % 2 === 0 ? "Denis Villeneuve" : "Steven Spielberg",
-      rating: (8.0 + (i % 10) * 0.1).toFixed(1),
-      duration: "2h 15m",
-      status: cat,
-      releaseDate: cat === "UPCOMING" ? `Releasing ${2026 + (i % 2)}-${(i % 12) + 1}-15` : "In Cinema Vault",
-      cast: ["Leonardo DiCaprio", "Florence Pugh", "Cillian Murphy", "Zendaya", "Tom Hardy"]
-    });
-  }
+const http = axios.create({
+  baseURL: `${API_BASE_URL}/api`,
+  timeout: 15_000,
+  headers: { 'Content-Type': 'application/json' },
 });
 
-const generatedPosterMovies = rawMovieTemplates
-  .filter((t) => Boolean(moviePostersMap[t.title]))
-  .map((t, idx) => {
-    const mId = `m${idx + 1}`;
-    const poster = moviePostersMap[t.title];
-    const isNowShowing = t.status === "NOW_SHOWING";
+/* ══════════════════════════════════════════════════════════════════════════
+ * 2. ENVELOPE + ERROR HANDLING
+ *
+ * Every backend response is `{ success, data, meta }`; every failure is
+ * `{ success: false, error: { code, message, details? } }`. `request()` unwraps
+ * the success envelope and turns the failure envelope into an Error carrying
+ * `.code` / `.status` / `.details`, so callers can map a 409 onto the exact
+ * `conflictDetails` shape the UI expects.
+ * ════════════════════════════════════════════════════════════════════════ */
 
-    return {
-      id: mId,
-      title: t.title,
-      rating: t.rating,
-      genre: t.genre,
-      duration: t.duration,
-      director: t.director,
-      status: t.status,
-      releaseDate: t.releaseDate,
-      isBookable: isNowShowing,
-      banner: poster,
-      poster: poster,
-      cast: t.cast || ["Leonardo DiCaprio", "Florence Pugh", "Cillian Murphy", "Zendaya", "Tom Hardy"],
-      description: `Experience ${t.title} in epic SilverScreen formats. Directed by ${t.director}, starring ${t.cast ? t.cast.slice(0, 3).join(", ") : "stellar cast"}, this film delivers an unforgettable cinematic story.`,
-      shows: isNowShowing ? [
-        { id: `s${idx + 1}01`, time: "10:30 AM", format: "IMAX 3D", screen: "Screen 1", price: 350 },
-        { id: `s${idx + 1}02`, time: "03:15 PM", format: "Dolby Atmos", screen: "Screen 2", price: 280 },
-        { id: `s${idx + 1}03`, time: "08:00 PM", format: "4DX 3D", screen: "Screen 3", price: 400 },
-      ] : []
-    };
+class ApiClientError extends Error {
+  constructor({ code, message, details, status }) {
+    super(message);
+    this.name = 'ApiClientError';
+    this.code = code || 'NETWORK_ERROR';
+    this.details = details;
+    this.status = status ?? 0;
+  }
+}
+
+function toClientError(err) {
+  const envelope = err?.response?.data?.error;
+  if (envelope) {
+    return new ApiClientError({
+      code: envelope.code,
+      message: envelope.message,
+      details: envelope.details,
+      status: err.response.status,
+    });
+  }
+  return new ApiClientError({
+    code: 'NETWORK_ERROR',
+    message:
+      err?.message === 'Network Error'
+        ? 'Cannot reach the SilverScreen API. Is the backend running on ' + (API_BASE_URL || 'this origin') + '?'
+        : err?.message || 'Unknown network failure',
+    status: err?.response?.status ?? 0,
   });
+}
 
+async function request(config) {
+  try {
+    const res = await http.request(config);
+    return res.data ?? {};
+  } catch (err) {
+    throw toClientError(err);
+  }
+}
 
-// In-Memory Database (Shows ONLY movies with explicit posters)
-const mockDB = {
-  movies: generatedPosterMovies,
-  bookings: [
-    {
-      id: "BK-849102",
-      userId: "user_101",
-      showId: "s101",
-      movieTitle: "Oppenheimer",
-      showTime: "10:30 AM",
-      screen: "Screen 1 IMAX 3D",
-      seats: ["A4", "A5"],
-      totalAmount: 700,
-      bookingTime: new Date(Date.now() - 86400000).toISOString(),
-      status: "CONFIRMED"
-    }
-  ]
+/* ══════════════════════════════════════════════════════════════════════════
+ * 3. ID TRANSLATION
+ * ════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * The UI's user switcher hardcodes the session strings "user_101" / "user_102"
+ * (Navbar.jsx `<select>`); the backend seeds integer user ids starting at 1.
+ * The two are mapped by offset so the switcher keeps working untouched.
+ */
+const USER_ID_OFFSET = 100;
+
+export function toBackendUserId(uiUserId) {
+  if (typeof uiUserId === 'number') return uiUserId;
+  const digits = /(\d+)\s*$/.exec(String(uiUserId ?? ''));
+  if (!digits) return 1;
+  const n = Number(digits[1]);
+  return n > USER_ID_OFFSET ? n - USER_ID_OFFSET : n;
+}
+
+export function toUiUserId(backendUserId) {
+  return `user_${USER_ID_OFFSET + Number(backendUserId)}`;
+}
+
+/** URL params are strings; the backend wants ints. `null` when unusable. */
+function toNumericId(value) {
+  if (value === null || value === undefined) return null;
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * 4. DISPLAY FORMATTERS
+ *
+ * The mock stored these already-formatted, and the components render them
+ * verbatim (`{movie.duration}`, `{movie.rating}`), so the formatting has to
+ * happen here rather than in JSX.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+/** 180 → "3h 00m" (the mock's exact format). */
+function formatDuration(minutes) {
+  const total = Number(minutes);
+  if (!Number.isFinite(total) || total <= 0) return '—';
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return `${h}h ${String(m).padStart(2, '0')}m`;
+}
+
+/** 8.6 → "8.6". The UI prints `movie.rating` raw, mock produced toFixed(1). */
+function formatRating(rating) {
+  const n = Number(rating);
+  return Number.isFinite(n) ? n.toFixed(1) : '—';
+}
+
+/** ISO timestamp → "08:00 PM" in the viewer's locale/timezone. */
+function formatShowTime(startsAt) {
+  const d = new Date(startsAt);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+function formatReleaseDate(isoDate) {
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return 'Coming Soon';
+  return d.toLocaleDateString(undefined, { month: 'short', day: '2-digit', year: 'numeric' });
+}
+
+/**
+ * MovieCard/MovieDetails render a "release" caption whose text depends on the
+ * category bucket, exactly as the mock hardcoded it per movie.
+ */
+function releaseLabelFor(category, releaseDate) {
+  switch (category) {
+    case 'NOW_SHOWING':
+      return 'In Cinemas Now';
+    case 'UPCOMING':
+      return `Releasing ${formatReleaseDate(releaseDate)}`;
+    case 'MUST_WATCH':
+      return 'Must Watch Vault';
+    case 'TIMELESS_CLASSIC':
+      return 'Timeless Classic';
+    default:
+      return 'In Cinema Vault';
+  }
+}
+
+/**
+ * Screen-format badge ("IMAX 3D", "Dolby Atmos", …).
+ *
+ * DESIGN NOTE: the backend has no `format` column — a show only knows its
+ * screen and theater. Shows.jsx, MovieDetails.jsx and MovieCard.jsx all render
+ * `show.format`, so a label has to be derived. The rule is:
+ *
+ *   1. if the screen or theater name already names a format, use it;
+ *   2. otherwise hash the *screen identity* (theater + screen name) into a
+ *      fixed list.
+ *
+ * Hashing the screen rather than the show means every showtime in "Audi 1"
+ * carries the same badge for the life of the deployment — a screen does not
+ * change its projector between screenings, and a per-show random label would
+ * visibly flicker between renders.
+ */
+const FORMAT_LABELS = ['IMAX 3D', 'Dolby Atmos', '4DX 3D', '2D Digital', 'IMAX Laser'];
+
+function deriveScreenFormat(show) {
+  const screenName = show?.screen?.name ?? '';
+  const theaterName = show?.theater?.name ?? '';
+  const haystack = `${theaterName} ${screenName}`.toUpperCase();
+
+  if (haystack.includes('IMAX')) return 'IMAX Laser';
+  if (haystack.includes('4DX')) return '4DX 3D';
+  if (haystack.includes('ATMOS') || haystack.includes('DOLBY')) return 'Dolby Atmos';
+
+  const identity = `${theaterName}|${screenName}`;
+  let hash = 0;
+  for (let i = 0; i < identity.length; i += 1) {
+    hash = (hash * 31 + identity.charCodeAt(i)) >>> 0;
+  }
+  return FORMAT_LABELS[hash % FORMAT_LABELS.length];
+}
+
+/**
+ * `seat_type` → the mock's tier vocabulary. Seat.jsx and the checkout summary
+ * print `seat.tier` and price directly, and the mock's tiers were VIP/Premium/
+ * Standard, so the backend's regular/premium/recliner are remapped here.
+ */
+const SEAT_TIER_BY_TYPE = {
+  premium: 'VIP',
+  recliner: 'Premium',
+  regular: 'Standard',
 };
 
+/* ══════════════════════════════════════════════════════════════════════════
+ * 5. CLIENT-SIDE REDIS TELEMETRY
+ *
+ * The Redis drawer used to read the mock's fake key-space. There is no eighth
+ * "GET /api/redis/stats" endpoint and there must not be one, so the drawer is
+ * now fed from information the seven real endpoints already return:
+ *
+ *   hits/misses  ← `meta.cached` on API #1, #2 and #7 responses
+ *   locks        ← `lock_id` / `expires_at` / `ttl_seconds` from API #3, plus
+ *                  `summary.locked` from API #2 (holds owned by OTHER sessions,
+ *                  which this browser can otherwise not see)
+ *   cache keys   ← reconstructed with the backend's own key names from
+ *                  `src/utils/cache.js` so the drawer shows the real key-space
+ *                  layout (`cache:catalog:movies-shows`, `lock:show:1:seat:9`…)
+ *
+ * `getRedisStats()` and `purgeRedisCache()` stay SYNCHRONOUS because callers
+ * (BookingContext, RedisMonitorDrawer) invoke them without `await`.
+ * ════════════════════════════════════════════════════════════════════════ */
 
-// Redis Mock Storage
-const redisCache = {
-  keys: {},
-  ttls: {},
-  stats: { hits: 0, misses: 0, locksCount: 0 }
+const telemetry = {
+  stats: { hits: 0, misses: 0 },
+  /** key -> { key, value, expiresAt|null, isLock, createdAt } */
+  entries: new Map(),
+  /** showId(string) -> last observed `summary.locked` from API #2. */
+  observedLocks: new Map(),
+  /**
+   * Purge is a VIEW reset, not a server-side FLUSHALL — the client cannot and
+   * must not flush the backend's Redis. Entries older than this stamp are
+   * hidden; anything observed afterwards reappears because it is genuinely live.
+   */
+  purgedAt: 0,
 };
 
-// Seat store map
-const seatStore = {};
-
-const generateInitialSeats = (showId) => {
-  const seats = [];
-  const rows = ["A", "B", "C", "D", "E", "F"];
-  const cols = 10;
-  const preBookedSeats = ["A4", "A5", "B3", "B7", "C2", "C8", "D5", "D6", "E3", "E7", "F6", "F7"];
-
-  rows.forEach((row, rowIndex) => {
-    for (let c = 1; c <= cols; c++) {
-      const seatId = `${row}${c}`;
-      let tier = "Standard";
-      let price = 220;
-
-      if (rowIndex === 0 || rowIndex === 1) {
-        tier = "VIP";
-        price = 350;
-      } else if (rowIndex === 2 || rowIndex === 3) {
-        tier = "Premium";
-        price = 280;
-      }
-
-      let status = "available";
-      if (preBookedSeats.includes(seatId)) status = "booked";
-
-      seats.push({ id: seatId, row, number: c, tier, price, status, lockedBy: null });
-    }
+function recordTelemetryKey(key, value, { ttlSeconds = null, isLock = false } = {}) {
+  telemetry.entries.set(key, {
+    key,
+    value: String(value),
+    expiresAt: ttlSeconds ? Date.now() + ttlSeconds * 1000 : null,
+    isLock,
+    createdAt: Date.now(),
   });
+}
 
-  return seats;
-};
+function forgetTelemetryKey(key) {
+  telemetry.entries.delete(key);
+}
 
-// Event subscribers
-const eventSubscribers = [];
-const notifySubscribers = (event) => { eventSubscribers.forEach(cb => cb(event)); };
+/**
+ * Every enveloped response carries `meta.cached`; that boolean is the only
+ * honest hit/miss signal available to a browser, so it drives the counters.
+ */
+function recordCacheMeta(meta, { key, snippet, ttlSeconds = null }) {
+  const isHit = Boolean(meta?.cached);
+  if (isHit) telemetry.stats.hits += 1;
+  else telemetry.stats.misses += 1;
 
-const delay = (ms = 60) => new Promise(res => setTimeout(res, ms));
+  recordTelemetryKey(key, `${isHit ? 'HIT' : 'MISS'} · ${snippet}`, { ttlSeconds });
+  return isHit;
+}
 
-const cleanupExpiredLocks = () => {
+/** Live hold count without double counting: our own holds also show up in `summary.locked`. */
+function liveLockCount() {
   const now = Date.now();
-  Object.keys(redisCache.ttls).forEach(key => {
-    if (redisCache.ttls[key] && redisCache.ttls[key] <= now) {
-      delete redisCache.keys[key];
-      delete redisCache.ttls[key];
+  const perShow = new Map();
 
-      if (key.startsWith("lock:")) {
-        const parts = key.split(":");
-        const showId = parts[1].replace("show_", "");
-        const seatId = parts[2].replace("seat_", "");
+  for (const lock of lockRegistry.values()) {
+    if (lock.expiresAt <= now) continue;
+    perShow.set(lock.showId, (perShow.get(lock.showId) ?? 0) + lock.showSeatIds.length);
+  }
+  for (const [showId, observed] of telemetry.observedLocks) {
+    perShow.set(showId, Math.max(perShow.get(showId) ?? 0, observed));
+  }
 
-        if (seatStore[showId]) {
-          const seat = seatStore[showId].find(s => s.id === seatId);
-          if (seat && seat.status === "locked") {
-            seat.status = "available";
-            seat.lockedBy = null;
-          }
-        }
+  let total = 0;
+  for (const count of perShow.values()) total += count;
+  return total;
+}
 
-        notifySubscribers({
-          type: "REDIS_LOCK_EXPIRED",
-          message: `Redis Key ${key} expired! Seat ${seatId} unlocked.`,
-          timestamp: new Date().toISOString()
-        });
-      }
+/* ══════════════════════════════════════════════════════════════════════════
+ * 6. EVENT BUS + SOCKET.IO
+ *
+ * `subscribeToEvents(cb)` must stay synchronous and return an unsubscribe
+ * function (BookingContext calls it inside a `useEffect` and returns the
+ * result). The socket is therefore connected lazily and the callbacks are held
+ * in a local list that also receives locally synthesised events (lock acquired,
+ * lock expired, cache purged) which have no server-side counterpart.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+const eventSubscribers = [];
+
+function notifySubscribers(event) {
+  for (const cb of [...eventSubscribers]) {
+    try {
+      cb(event);
+    } catch (err) {
+      console.error('[api] event subscriber threw:', err);
     }
+  }
+}
+
+let socket = null;
+/** Server events are deduped by id: booking creation and API #6 can both announce the same booking. */
+const seenEventIds = new Set();
+
+/**
+ * Seat labels out of an event payload. The booking/cancellation publishes carry
+ * `seats: [{ show_seat_id, label, … }]`, while API #6's replay adds a flattened
+ * `seat_labels`. Both are accepted so either producer renders the same toast.
+ */
+function labelsFromEventPayload(payload = {}) {
+  if (Array.isArray(payload.seat_labels)) return payload.seat_labels;
+  if (Array.isArray(payload.seats)) return payload.seats.map((s) => s?.label).filter(Boolean);
+  return [];
+}
+
+function isDuplicateEvent(eventId) {
+  if (!eventId) return false;
+  if (seenEventIds.has(eventId)) return true;
+  seenEventIds.add(eventId);
+  if (seenEventIds.size > 200) seenEventIds.delete(seenEventIds.values().next().value);
+  return false;
+}
+
+function ensureSocket() {
+  if (socket) return socket;
+
+  socket = io(SOCKET_URL, {
+    // Same-origin (proxy) mode still needs an explicit path so the Vite ws
+    // proxy in vite.config.js can match it.
+    path: '/socket.io',
+    transports: ['websocket', 'polling'],
+    reconnection: true,
   });
+
+  socket.on('connect', () => {
+    // The demo has exactly two switchable sessions (Navbar's <select>), and the
+    // subscriber is registered once for the app's lifetime — before any user is
+    // known. Joining both rooms keeps the toast stream working across a user
+    // switch without re-wiring the socket.
+    socket.emit('subscribe:user', toBackendUserId('user_101'));
+    socket.emit('subscribe:user', toBackendUserId('user_102'));
+    for (const showId of subscribedShowRooms) socket.emit('subscribe:show', showId);
+  });
+
+  socket.on('booking:confirmed', (evt) => {
+    if (isDuplicateEvent(evt?.eventId)) return;
+    const payload = evt?.payload ?? {};
+    const labels = labelsFromEventPayload(payload);
+    markLocalBookingStatus(payload.booking_id ?? evt?.bookingId, 'CONFIRMED');
+    notifySubscribers({
+      type: 'BOOKING_CONFIRMED_EVENT',
+      bookingId: payload.reference ?? evt?.bookingId,
+      userId: toUiUserId(evt?.userId ?? payload.user_id),
+      movieTitle: payload.movie_title ?? 'your movie',
+      seats: labels,
+      message: `🎉 Real-Time Event: Booking #${payload.reference ?? evt?.bookingId} Confirmed for ${
+        payload.movie_title ?? 'your movie'
+      } (${labels.join(', ')})!`,
+      timestamp: evt?.emittedAt ?? new Date().toISOString(),
+    });
+  });
+
+  socket.on('booking:cancelled', (evt) => {
+    if (isDuplicateEvent(evt?.eventId)) return;
+    const payload = evt?.payload ?? {};
+    const labels = labelsFromEventPayload(payload);
+    markLocalBookingStatus(payload.booking_id ?? evt?.bookingId, 'CANCELLED');
+    notifySubscribers({
+      type: 'BOOKING_CANCELLED_EVENT',
+      bookingId: payload.reference ?? evt?.bookingId,
+      userId: toUiUserId(evt?.userId ?? payload.user_id),
+      seatsReleased: labels,
+      message: `Booking #${payload.reference ?? evt?.bookingId} cancelled. Seats ${labels.join(', ')} released!`,
+      timestamp: evt?.emittedAt ?? new Date().toISOString(),
+    });
+  });
+
+  socket.on('seats:updated', (evt) => {
+    // No mock event corresponds to this, so nothing is pushed to the UI. It is
+    // still useful: it invalidates the label index so the next seat fetch
+    // rebuilds its label -> show_seat_id map from fresh data.
+    const showId = String(evt?.show_id ?? '');
+    if (showId) seatIndexByShow.delete(showId);
+  });
+
+  return socket;
+}
+
+/** Show rooms we want to be in; replayed after every reconnect. */
+const subscribedShowRooms = new Set();
+
+function joinShowRoom(showId) {
+  if (!showId) return;
+  subscribedShowRooms.add(showId);
+  const s = ensureSocket();
+  if (s.connected) s.emit('subscribe:show', showId);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * 7. SEAT HOLDS (API #3) — LOCK REGISTRY
+ *
+ * `POST /api/bookings` REQUIRES the `lock_id` returned by `POST /api/seats/lock`,
+ * but the UI's `bookTickets(userId, showId, seatIds)` signature has no room for
+ * it: SeatSelection locks the seats, then navigates to /booking, which only
+ * carries `?show=&seats=` in the URL. The lock therefore has to survive that
+ * navigation here, keyed by show + session user.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+/** `${showId}::${uiUserId}` -> { lockId, showId, uiUserId, labels, showSeatIds, expiresAt, ttlSeconds } */
+const lockRegistry = new Map();
+
+const lockKeyFor = (showId, uiUserId) => `${showId}::${uiUserId}`;
+
+/**
+ * Expiry sweep. Holds live in Redis under a TTL: when it lapses the seats are
+ * released server-side with no notification, so the client mirrors the same
+ * deadline to drop the stale `lock_id` and warn the user (the mock's
+ * REDIS_LOCK_EXPIRED toast).
+ */
+function sweepExpiredLocks() {
+  const now = Date.now();
+  for (const [registryKey, lock] of lockRegistry) {
+    if (lock.expiresAt > now) continue;
+    lockRegistry.delete(registryKey);
+
+    for (const showSeatId of lock.showSeatIds) {
+      forgetTelemetryKey(`lock:show:${lock.showId}:seat:${showSeatId}`);
+    }
+    forgetTelemetryKey(`lockgroup:${lock.lockId}`);
+
+    notifySubscribers({
+      type: 'REDIS_LOCK_EXPIRED',
+      message: `Redis key lockgroup:${lock.lockId} expired! Seats ${lock.labels.join(', ')} unlocked.`,
+      timestamp: new Date().toISOString(),
+    });
+  }
+}
+
+setInterval(sweepExpiredLocks, 1000);
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * 8. LOCAL BOOKING JOURNAL
+ *
+ * ⚠️ LIMITATION, BY DESIGN. The assignment caps the backend at seven endpoints
+ * and none of them is "list my bookings" — the backend can create, cancel and
+ * re-announce a booking, but never enumerate them. `getUserBookings()` must
+ * still return a bare array (MyBookings.jsx and Navbar.jsx consume it directly),
+ * so this browser journals the bookings IT created into localStorage and keeps
+ * their status in sync via API #5 and the `booking:cancelled` socket event.
+ *
+ * Consequences to be aware of:
+ *   - bookings made in another browser/device/incognito window are invisible;
+ *   - clearing site data loses the ticket list (the booking itself survives in
+ *     Postgres and its reference is still valid at the counter);
+ *   - a cancellation performed elsewhere is only reflected if this tab is open
+ *     and receives the socket event.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+const BOOKINGS_STORAGE_KEY = 'silverscreen.bookings.v1';
+
+function readJournal() {
+  try {
+    const raw = window.localStorage.getItem(BOOKINGS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeJournal(bookings) {
+  try {
+    window.localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(bookings));
+  } catch (err) {
+    console.warn('[api] could not persist bookings journal:', err?.message);
+  }
+}
+
+function addToJournal(booking) {
+  const bookings = readJournal().filter((b) => b.backendId !== booking.backendId);
+  bookings.unshift(booking);
+  writeJournal(bookings);
+}
+
+function markLocalBookingStatus(backendId, status, extra = {}) {
+  if (backendId === null || backendId === undefined) return;
+  const bookings = readJournal();
+  let touched = false;
+  for (const booking of bookings) {
+    if (String(booking.backendId) !== String(backendId)) continue;
+    if (booking.status !== status) touched = true;
+    booking.status = status;
+    Object.assign(booking, extra);
+  }
+  if (touched) writeJournal(bookings);
+}
+
+function findJournalEntry(idOrReference) {
+  const needle = String(idOrReference);
+  return readJournal().find((b) => String(b.id) === needle || String(b.backendId) === needle) ?? null;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * 9. CATALOG ADAPTERS (API #1)
+ * ════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * `movie.category` is authoritative when the backend supplies it. Until it
+ * ships, the bucket is inferred so the Home page's four sections are never
+ * empty: anything with upcoming shows is playing now, anything with a future
+ * release date is upcoming, everything else lands in the vault.
+ */
+function categoryFor(raw) {
+  if (raw.category) return raw.category;
+  if (Array.isArray(raw.shows) && raw.shows.length > 0) return 'NOW_SHOWING';
+  const release = new Date(raw.release_date);
+  if (!Number.isNaN(release.getTime()) && release.getTime() > Date.now()) return 'UPCOMING';
+  return 'MUST_WATCH';
+}
+
+function mapShow(rawShow) {
+  return {
+    // STRING: Shows.jsx navigates to `/seats?show=${show.id}` and SeatSelection
+    // reads it back out of the query string.
+    id: String(rawShow.id),
+    time: formatShowTime(rawShow.starts_at),
+    format: deriveScreenFormat(rawShow),
+    screen: rawShow.screen?.name ?? 'Screen',
+    price: Math.round(Number(rawShow.base_price) || 0),
+
+    // Extra fields the mock never had. Harmless to the UI (nothing iterates the
+    // keys), and needed internally for booking records and telemetry.
+    startsAt: rawShow.starts_at,
+    theater: rawShow.theater?.name ?? '',
+    city: rawShow.theater?.city ?? '',
+    availableSeats: rawShow.available_seats,
+    totalSeats: rawShow.total_seats,
+    bookingStatus: rawShow.booking_status,
+  };
+}
+
+function mapMovie(rawMovie) {
+  const genres = Array.isArray(rawMovie.genres) ? rawMovie.genres : [];
+  const category = categoryFor(rawMovie);
+
+  return {
+    // STRING: `/shows?movie=<id>` and `/movie/:movieId` compare with `===`
+    // against the raw route value, which is always a string.
+    id: String(rawMovie.id),
+    title: rawMovie.title,
+    // STRING: rendered raw as `{movie.rating}`.
+    rating: formatRating(rawMovie.rating),
+    // "A / B / C": MovieDetails does `movie.genre.split("/")[0].trim()`.
+    genre: genres.join(' / ') || 'Cinema',
+    duration: formatDuration(rawMovie.duration_min),
+    director: rawMovie.director || 'SilverScreen Studios',
+    status: category,
+    releaseDate: releaseLabelFor(category, rawMovie.release_date),
+    isBookable: category === 'NOW_SHOWING',
+    // The backend has one image per movie; the mock used the same URL for both.
+    banner: rawMovie.poster_url,
+    poster: rawMovie.poster_url,
+    cast: Array.isArray(rawMovie.cast) ? rawMovie.cast : [],
+    description: rawMovie.description ?? '',
+    shows: Array.isArray(rawMovie.shows) ? rawMovie.shows.map(mapShow) : [],
+
+    // Extras, unused by the current UI.
+    language: rawMovie.language,
+    showCount: rawMovie.show_count,
+    totalAvailableSeats: rawMovie.total_available_seats,
+  };
+}
+
+/**
+ * Catalog snapshot.
+ *
+ * Several methods need the whole catalog (movie details, related titles, the
+ * movie behind a recommendation, the show behind a booking). Refetching API #1
+ * for each of them would hammer the endpoint, so one in-flight promise is
+ * shared and the mapped result is reused for a short window. The backend's own
+ * Redis cache is still the source of truth for freshness — this only collapses
+ * duplicate calls made within the same page render.
+ */
+const catalogSnapshot = { movies: [], fetchedAt: 0, cacheHit: false, inFlight: null };
+
+async function loadCatalog({ force = false } = {}) {
+  const isFresh = Date.now() - catalogSnapshot.fetchedAt < CATALOG_SNAPSHOT_TTL_MS;
+  if (!force && isFresh && catalogSnapshot.movies.length > 0) return catalogSnapshot;
+  if (catalogSnapshot.inFlight) return catalogSnapshot.inFlight;
+
+  catalogSnapshot.inFlight = (async () => {
+    try {
+      const body = await request({ method: 'get', url: '/movies' });
+      const movies = Array.isArray(body.data) ? body.data.map(mapMovie) : [];
+
+      catalogSnapshot.cacheHit = recordCacheMeta(body.meta, {
+        key: 'cache:catalog:movies-shows',
+        snippet: `${movies.length} movies · ${body.meta?.count ?? movies.length} after filters`,
+      });
+      catalogSnapshot.movies = movies;
+      catalogSnapshot.fetchedAt = Date.now();
+      return catalogSnapshot;
+    } finally {
+      catalogSnapshot.inFlight = null;
+    }
+  })();
+
+  return catalogSnapshot.inFlight;
+}
+
+/** Remaining life of the CLIENT snapshot — API #1's meta does not publish the server TTL. */
+function catalogTtlRemaining() {
+  const remaining = CATALOG_SNAPSHOT_TTL_MS - (Date.now() - catalogSnapshot.fetchedAt);
+  return Math.max(0, Math.round(remaining / 1000));
+}
+
+/**
+ * `/seats?show=…` and `/booking?show=…` default to the mock's old `"s101"` when
+ * the param is missing, which is not a backend id. Rather than 404, fall back to
+ * the first bookable showtime in the catalog so a bare URL still renders.
+ */
+async function resolveShowId(showId) {
+  const numeric = toNumericId(showId);
+  if (numeric) return numeric;
+
+  const { movies } = await loadCatalog();
+  for (const movie of movies) {
+    if (movie.shows.length > 0) return toNumericId(movie.shows[0].id);
+  }
+  return null;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * 10. SEAT MAP ADAPTERS (API #2)
+ *
+ * `seat_ids` in API #3 and #4 are `show_seats.id` — the per-show seat instance,
+ * NOT the physical `seats.id`. The UI only ever speaks in labels ("A4"), so the
+ * mapping is captured here on every seat fetch and consulted before every lock
+ * or booking call. Sending the wrong id would lock the same chair across
+ * unrelated screenings.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+/** showId(string) -> { byLabel: Map<label, showSeatId>, byShowSeatId: Map<id, label>, show } */
+const seatIndexByShow = new Map();
+
+/** Sentinel owner for a hold this browser did not take, so Seat.jsx paints it red. */
+const FOREIGN_LOCK_OWNER = 'another_session';
+
+function ownedLabelsForShow(showId) {
+  const owned = new Map(); // label -> uiUserId
+  const now = Date.now();
+  for (const lock of lockRegistry.values()) {
+    if (lock.showId !== String(showId) || lock.expiresAt <= now) continue;
+    for (const label of lock.labels) owned.set(label, lock.uiUserId);
+  }
+  return owned;
+}
+
+function emptySeatResult(showId, message) {
+  return {
+    showId,
+    seats: [],
+    source: 'UNAVAILABLE',
+    cacheHit: false,
+    summary: { total: 0, available: 0, locked: 0, booked: 0 },
+    error: message,
+  };
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * 11. RECOMMENDATION ADAPTERS (API #7)
+ * ════════════════════════════════════════════════════════════════════════ */
+
+const SIGNAL_TAGS = {
+  collaborative: 'Crowd Favorite',
+  genre: 'Matches Your Taste',
+  trend: 'Trending #1 Today',
+  rating: 'Critically Acclaimed',
 };
 
-setInterval(cleanupExpiredLocks, 1000);
+/**
+ * The mock's `aiTag` was a hand-written blurb. The backend instead exposes four
+ * weighted signals with a `contribution` each, so the tag is derived from
+ * whichever signal actually drove the score — the label then always explains
+ * the ranking rather than decorating it.
+ */
+function dominantSignal(signals = {}) {
+  let bestKey = 'rating';
+  let bestValue = -Infinity;
+  for (const [key, signal] of Object.entries(signals)) {
+    const value = Number(signal?.contribution ?? signal?.normalised ?? 0);
+    if (value > bestValue) {
+      bestValue = value;
+      bestKey = key;
+    }
+  }
+  return bestKey;
+}
+
+/** Used when the LLM re-ranker is off (the default) and `reason` comes back null. */
+function fallbackReason(rec, signalKey) {
+  const signals = rec.signals ?? {};
+  switch (signalKey) {
+    case 'collaborative':
+      return `${signals.collaborative?.peer_count ?? 0} moviegoers with booking history like yours also booked this.`;
+    case 'genre': {
+      const matched = signals.genre?.matched_genres ?? [];
+      return matched.length
+        ? `Matches your taste for ${matched.join(', ')} based on what you have booked before.`
+        : 'Matches the genres you book most often.';
+    }
+    case 'trend':
+      return `High recent booking volume — trend score ${Math.round(signals.trend?.trend_score ?? 0)} across SilverScreen theaters.`;
+    default:
+      return `Rated ${formatRating(rec.rating)} by audiences, one of the highest in the current catalog.`;
+  }
+}
+
+/** A recommendation whose movie is not in the catalog snapshot still has to render. */
+function movieFromRecommendation(rec) {
+  return mapMovie({
+    id: rec.movie_id,
+    title: rec.title,
+    description: rec.description,
+    genres: rec.genres,
+    language: rec.language,
+    duration_min: null,
+    rating: rec.rating,
+    poster_url: rec.poster_url,
+    release_date: null,
+    shows: [],
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * 12. PUBLIC API — shapes identical to the former mock
+ * ════════════════════════════════════════════════════════════════════════ */
 
 export const apiService = {
-  async getMoviesAndShows(query = "", category = "ALL", sortBy = "rating") {
-    await delay(60);
-    cleanupExpiredLocks();
+  /**
+   * API #1 — catalog. Search, category filtering and sorting stay CLIENT-side
+   * (as in the mock) because the UI's `categorized` buckets must always show the
+   * full catalog even while a search is narrowing `data`, and the backend's
+   * filters are city/language/genre/date rather than free text.
+   */
+  async getMoviesAndShows(query = '', category = 'ALL', sortBy = 'rating') {
+    let movies = [];
+    let cacheHit = false;
+    let error = null;
 
-    const cacheKey = `movies:catalog:q_${query}_c_${category}_s_${sortBy}`;
-
-    const categorized = {
-      nowShowing: mockDB.movies.filter(m => m.status === "NOW_SHOWING"),
-      upcoming: mockDB.movies.filter(m => m.status === "UPCOMING"),
-      mustWatch: mockDB.movies.filter(m => m.status === "MUST_WATCH"),
-      timelessClassics: mockDB.movies.filter(m => m.status === "TIMELESS_CLASSIC"),
-      topRated: mockDB.movies.filter(m => m.status === "TOP_RATED")
-    };
-
-    if (redisCache.keys[cacheKey]) {
-      redisCache.stats.hits++;
-      return {
-        data: JSON.parse(redisCache.keys[cacheKey]),
-        categorized,
-        totalCount: mockDB.movies.length,
-        source: "REDIS_CACHE",
-        cacheHit: true,
-        ttlRemaining: Math.max(0, Math.round((redisCache.ttls[cacheKey] - Date.now()) / 1000))
-      };
+    try {
+      const snapshot = await loadCatalog();
+      movies = snapshot.movies;
+      cacheHit = snapshot.cacheHit;
+    } catch (err) {
+      error = err.message;
+      console.error('[api] getMoviesAndShows failed:', err.code, err.message);
     }
 
-    redisCache.stats.misses++;
-    let result = [...mockDB.movies];
+    const categorized = {
+      nowShowing: movies.filter((m) => m.status === 'NOW_SHOWING'),
+      upcoming: movies.filter((m) => m.status === 'UPCOMING'),
+      mustWatch: movies.filter((m) => m.status === 'MUST_WATCH'),
+      timelessClassics: movies.filter((m) => m.status === 'TIMELESS_CLASSIC'),
+      // The backend has no TOP_RATED category. Home.jsx only uses this bucket as
+      // the hero-carousel fallback when nothing is showing, so it is filled with
+      // the highest-rated titles instead of being left permanently empty.
+      topRated: [...movies].sort((a, b) => Number(b.rating) - Number(a.rating)).slice(0, 8),
+    };
 
-    if (query.trim() !== "") {
-      const q = query.toLowerCase();
-      result = result.filter(m => 
-        m.title.toLowerCase().includes(q) ||
-        m.genre.toLowerCase().includes(q) ||
-        m.director.toLowerCase().includes(q)
+    let result = [...movies];
+
+    const q = query.trim().toLowerCase();
+    if (q !== '') {
+      result = result.filter(
+        (m) =>
+          m.title.toLowerCase().includes(q) ||
+          m.genre.toLowerCase().includes(q) ||
+          m.director.toLowerCase().includes(q),
       );
     }
 
-    if (category !== "ALL") {
-      result = result.filter(m => m.status === category);
+    // Case-insensitive on purpose: Navbar.jsx passes "All" while Home.jsx passes
+    // "ALL". Under the mock's exact `!==` comparison "All" matched no movie's
+    // status and the search dropdown always came back empty. Comparing
+    // case-insensitively fixes that without touching the component.
+    const wantedCategory = String(category ?? 'ALL').toUpperCase();
+    if (wantedCategory !== 'ALL') {
+      result = result.filter((m) => m.status.toUpperCase() === wantedCategory);
     }
 
-    if (sortBy === "rating") {
-      result.sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating));
-    } else if (sortBy === "title") {
+    if (sortBy === 'rating') {
+      result.sort((a, b) => Number(b.rating) - Number(a.rating));
+    } else if (sortBy === 'title') {
       result.sort((a, b) => a.title.localeCompare(b.title));
     }
-
-    redisCache.keys[cacheKey] = JSON.stringify(result);
-    redisCache.ttls[cacheKey] = Date.now() + 120000;
 
     return {
       data: result,
       categorized,
-      totalCount: mockDB.movies.length,
+      totalCount: movies.length,
       filteredCount: result.length,
-      source: "DATABASE",
-      cacheHit: false,
-      ttlRemaining: 120
+      source: cacheHit ? 'REDIS_CACHE' : 'DATABASE',
+      cacheHit,
+      ttlRemaining: catalogTtlRemaining(),
+      ...(error ? { error } : {}),
     };
   },
 
-
+  /**
+   * Movie details. Derived from the same catalog payload rather than a dedicated
+   * endpoint — adding one would be an eighth API.
+   */
   async getMovieDetails(movieId) {
-    await delay(60);
-    const movie = mockDB.movies.find(m => m.id === movieId) || mockDB.movies[0];
-    const related = mockDB.movies.filter(m => m.id !== movie.id && m.genre.includes(movie.genre.split("/")[0].trim())).slice(0, 4);
+    try {
+      const { movies } = await loadCatalog();
+      if (movies.length === 0) return { movie: null, related: [] };
 
-    return { movie, related };
+      const movie = movies.find((m) => m.id === String(movieId)) ?? movies[0];
+      const primaryGenre = movie.genre.split('/')[0].trim();
+      const related = movies
+        .filter((m) => m.id !== movie.id && m.genre.includes(primaryGenre))
+        .slice(0, 4);
+
+      return { movie, related };
+    } catch (err) {
+      console.error('[api] getMovieDetails failed:', err.code, err.message);
+      return { movie: null, related: [] };
+    }
   },
 
+  /**
+   * API #2 — seat map. Flattens the backend's `rows[]` grouping into the flat
+   * array the seat grid iterates, and records the label -> show_seat_id index
+   * that every subsequent lock/booking call depends on.
+   */
   async getAvailableSeats(showId) {
-    await delay(80);
-    cleanupExpiredLocks();
+    const numericShowId = await resolveShowId(showId);
+    if (!numericShowId) return emptySeatResult(showId, 'No bookable show could be resolved.');
 
-    if (!seatStore[showId]) {
-      seatStore[showId] = generateInitialSeats(showId);
-    }
+    try {
+      const body = await request({ method: 'get', url: `/shows/${numericShowId}/seats` });
+      const data = body.data ?? {};
+      const rows = Array.isArray(data.rows) ? data.rows : [];
 
-    const currentSeats = seatStore[showId];
-    const cacheKey = `seats:show:${showId}`;
+      const byLabel = new Map();
+      const byShowSeatId = new Map();
+      const ownedLabels = ownedLabelsForShow(showId);
 
-    let isCacheHit = false;
-    if (redisCache.keys[cacheKey]) {
-      redisCache.stats.hits++;
-      isCacheHit = true;
-    } else {
-      redisCache.stats.misses++;
-      redisCache.keys[cacheKey] = JSON.stringify({ count: currentSeats.length, updatedAt: Date.now() });
-      redisCache.ttls[cacheKey] = Date.now() + 60000;
-    }
+      const seats = [];
+      for (const row of rows) {
+        for (const seat of row.seats ?? []) {
+          byLabel.set(seat.label, seat.show_seat_id);
+          byShowSeatId.set(seat.show_seat_id, seat.label);
 
-    return {
-      showId,
-      seats: currentSeats,
-      source: isCacheHit ? "REDIS_CACHE" : "DATABASE",
-      cacheHit: isCacheHit,
-      summary: {
-        total: currentSeats.length,
-        available: currentSeats.filter(s => s.status === "available").length,
-        locked: currentSeats.filter(s => s.status === "locked").length,
-        booked: currentSeats.filter(s => s.status === "booked").length,
-      }
-    };
-  },
-
-  async lockSeats(showId, seatIds = [], userId = "user_101", ttlSeconds = 600) {
-    await delay(100);
-    cleanupExpiredLocks();
-
-    if (!seatStore[showId]) {
-      seatStore[showId] = generateInitialSeats(showId);
-    }
-
-    const showSeats = seatStore[showId];
-    const acquiredLocks = [];
-    let hasConflict = false;
-    let conflictDetails = null;
-
-    for (const seatId of seatIds) {
-      const lockKey = `lock:show_${showId}:seat_${seatId}`;
-      const seat = showSeats.find(s => s.id === seatId);
-
-      if (redisCache.keys[lockKey]) {
-        const existingLock = JSON.parse(redisCache.keys[lockKey]);
-        if (existingLock.userId !== userId) {
-          hasConflict = true;
-          conflictDetails = { seatId, lockedBy: existingLock.userId, expiresAt: redisCache.ttls[lockKey] };
-          break;
+          seats.push({
+            // `id` is the LABEL, not a database id: the whole UI (selection
+            // state, `?seats=A4,A5`, the ticket pass) is keyed by label.
+            id: seat.label,
+            row: seat.row,
+            number: seat.seat_number,
+            tier: SEAT_TIER_BY_TYPE[seat.seat_type] ?? 'Standard',
+            price: Math.round(Number(seat.price) || 0),
+            status: seat.status,
+            // The backend deliberately does not disclose WHO holds a lock. Seat.jsx
+            // needs an owner to distinguish "mine" (green) from "someone else's"
+            // (red), so our own registry answers for our holds and everything else
+            // gets a sentinel owner.
+            lockedBy:
+              seat.status === 'locked' ? (ownedLabels.get(seat.label) ?? FOREIGN_LOCK_OWNER) : null,
+            showSeatId: seat.show_seat_id,
+          });
         }
       }
 
-      if (seat && seat.status === "booked") {
-        hasConflict = true;
-        conflictDetails = { seatId, reason: "SEAT_ALREADY_BOOKED" };
-        break;
-      }
-    }
+      seatIndexByShow.set(String(showId), { byLabel, byShowSeatId, show: data.show ?? null });
+      telemetry.observedLocks.set(String(showId), Number(data.summary?.locked ?? 0));
+      joinShowRoom(numericShowId);
 
-    if (hasConflict) {
+      const cacheHit = recordCacheMeta(body.meta, {
+        key: `cache:show:${numericShowId}:seats`,
+        snippet: `${data.summary?.available ?? 0} free / ${data.summary?.total ?? 0} seats`,
+      });
+
       return {
-        success: false,
-        statusCode: 409,
-        error: "CONCURRENCY_LOCK_CONFLICT",
-        message: conflictDetails.reason === "SEAT_ALREADY_BOOKED"
-          ? `Seat ${conflictDetails.seatId} has already been booked by another user.`
-          : `Concurrency Error: Seat ${conflictDetails.seatId} is temporarily locked by another user (${conflictDetails.lockedBy}) in Redis!`,
-        conflictDetails
+        showId,
+        seats,
+        source: cacheHit ? 'REDIS_CACHE' : 'DATABASE',
+        cacheHit,
+        summary: data.summary ?? { total: 0, available: 0, locked: 0, booked: 0 },
+        show: data.show ?? null,
       };
+    } catch (err) {
+      console.error('[api] getAvailableSeats failed:', err.code, err.message);
+      return emptySeatResult(showId, err.message);
     }
-
-    const now = Date.now();
-    const expiryMs = now + (ttlSeconds * 1000);
-
-    seatIds.forEach(seatId => {
-      const lockKey = `lock:show_${showId}:seat_${seatId}`;
-      const lockValue = JSON.stringify({ userId, showId, seatId, lockedAt: now });
-
-      redisCache.keys[lockKey] = lockValue;
-      redisCache.ttls[lockKey] = expiryMs;
-      redisCache.stats.locksCount++;
-
-      const seat = showSeats.find(s => s.id === seatId);
-      if (seat) {
-        seat.status = "locked";
-        seat.lockedBy = userId;
-      }
-
-      acquiredLocks.push({ lockKey, seatId, ttlSeconds });
-    });
-
-    delete redisCache.keys[`seats:show:${showId}`];
-
-    notifySubscribers({
-      type: "REDIS_LOCK_ACQUIRED",
-      message: `Redis SETNX Lock Acquired: ${seatIds.join(", ")} locked by ${userId} (TTL: ${ttlSeconds}s)`,
-      userId,
-      showId,
-      seatIds,
-      timestamp: new Date().toISOString()
-    });
-
-    return {
-      success: true,
-      statusCode: 200,
-      message: `Successfully locked ${seatIds.length} seats in Redis!`,
-      userId,
-      showId,
-      lockedSeatIds: seatIds,
-      ttlSeconds,
-      expiresAt: expiryMs,
-      locks: acquiredLocks
-    };
   },
 
-  async bookTickets(userId = "user_101", showId, seatIds = []) {
-    await delay(120);
-    cleanupExpiredLocks();
-
-    if (!seatStore[showId]) throw new Error("Invalid show ID");
-    const showSeats = seatStore[showId];
-    const invalidLocks = [];
-
-    seatIds.forEach(seatId => {
-      const lockKey = `lock:show_${showId}:seat_${seatId}`;
-      const lockDataStr = redisCache.keys[lockKey];
-
-      if (!lockDataStr) {
-        invalidLocks.push({ seatId, reason: "LOCK_EXPIRED_OR_NOT_FOUND" });
-      } else {
-        const lockData = JSON.parse(lockDataStr);
-        if (lockData.userId !== userId) {
-          invalidLocks.push({ seatId, reason: "LOCK_OWNED_BY_ANOTHER_USER", owner: lockData.userId });
-        }
-      }
-    });
-
-    if (invalidLocks.length > 0) {
+  /**
+   * API #3 — acquire seat holds.
+   *
+   * `ttlSeconds` is accepted for signature compatibility but NOT sent: the hold
+   * lifetime is a server-side policy (`LOCK_TTL_SECONDS`) and the backend does
+   * not take it from the client. The real TTL comes back in the response and is
+   * what the UI's countdown uses.
+   */
+  async lockSeats(showId, seatIds = [], userId = 'user_101', ttlSeconds = 600) {
+    const numericShowId = await resolveShowId(showId);
+    if (!numericShowId) {
       return {
         success: false,
         statusCode: 400,
-        error: "INVALID_REDIS_LOCK",
-        message: "Booking failed: Redis lock validation failed.",
-        details: invalidLocks
+        error: 'SHOW_NOT_FOUND',
+        message: `Could not resolve show ${showId}.`,
+        conflictDetails: { seatId: seatIds[0], reason: 'SHOW_NOT_FOUND' },
       };
     }
 
-    let movieTitle = "Oppenheimer";
-    let showTime = "10:30 AM";
-    let screen = "Screen 1 (IMAX 3D)";
+    // The label index is populated by getAvailableSeats; a deep link straight to
+    // checkout may not have it yet, so fetch the seat map first.
+    if (!seatIndexByShow.has(String(showId))) {
+      await apiService.getAvailableSeats(showId);
+    }
+    const index = seatIndexByShow.get(String(showId));
 
-    for (const m of mockDB.movies) {
-      const foundShow = m.shows.find(s => s.id === showId);
-      if (foundShow) {
-        movieTitle = m.title;
-        showTime = foundShow.time;
-        screen = `${foundShow.screen} (${foundShow.format})`;
-        break;
+    const showSeatIds = [];
+    for (const label of seatIds) {
+      const showSeatId = index?.byLabel.get(label);
+      if (!showSeatId) {
+        return {
+          success: false,
+          statusCode: 409,
+          error: 'SEAT_NOT_FOUND',
+          message: `Seat ${label} is not part of this show's seat map anymore. Refresh and try again.`,
+          conflictDetails: { seatId: label, reason: 'SEAT_NOT_IN_SHOW' },
+        };
       }
+      showSeatIds.push(showSeatId);
     }
 
-    const selectedSeatObjs = showSeats.filter(s => seatIds.includes(s.id));
-    const totalAmount = selectedSeatObjs.reduce((sum, seat) => sum + seat.price, 0);
-
-    seatIds.forEach(seatId => {
-      const seat = showSeats.find(s => s.id === seatId);
-      if (seat) {
-        seat.status = "booked";
-        seat.lockedBy = null;
-      }
-    });
-
-    const newBooking = {
-      id: `BK-${Math.floor(100000 + Math.random() * 900000)}`,
-      userId,
-      showId,
-      movieTitle,
-      showTime,
-      screen,
-      seats: seatIds,
-      totalAmount,
-      bookingTime: new Date().toISOString(),
-      status: "CONFIRMED"
-    };
-
-    mockDB.bookings.unshift(newBooking);
-
-    seatIds.forEach(seatId => {
-      delete redisCache.keys[`lock:show_${showId}:seat_${seatId}`];
-      delete redisCache.ttls[`lock:show_${showId}:seat_${seatId}`];
-    });
-
-    delete redisCache.keys[`seats:show:${showId}`];
-
-    notifySubscribers({
-      type: "BOOKING_CONFIRMED_EVENT",
-      bookingId: newBooking.id,
-      userId,
-      movieTitle,
-      seats: seatIds,
-      message: `🎉 Real-Time Event: Booking #${newBooking.id} Confirmed for ${movieTitle} (${seatIds.join(", ")})!`,
-      timestamp: new Date().toISOString()
-    });
-
-    return {
-      success: true,
-      statusCode: 201,
-      booking: newBooking,
-      message: "Booking confirmed successfully and Redis locks released!"
-    };
-  },
-
-  async cancelBooking(bookingId) {
-    await delay(100);
-
-    const booking = mockDB.bookings.find(b => b.id === bookingId);
-    if (!booking) return { success: false, error: "BOOKING_NOT_FOUND", message: `No booking found with ID ${bookingId}` };
-    if (booking.status === "CANCELLED") return { success: false, error: "ALREADY_CANCELLED", message: "Booking already cancelled." };
-
-    booking.status = "CANCELLED";
-
-    const showSeats = seatStore[booking.showId];
-    if (showSeats) {
-      booking.seats.forEach(seatId => {
-        const seat = showSeats.find(s => s.id === seatId);
-        if (seat) {
-          seat.status = "available";
-          seat.lockedBy = null;
-        }
+    try {
+      const body = await request({
+        method: 'post',
+        url: '/seats/lock',
+        data: {
+          show_id: numericShowId,
+          // show_seats.id values — never seats.id.
+          seat_ids: showSeatIds,
+          user_id: toBackendUserId(userId),
+        },
       });
+
+      const data = body.data ?? {};
+      const expiresAtMs = new Date(data.expires_at).getTime();
+      const realTtl = Number(data.ttl_seconds) || ttlSeconds;
+      const labels = (data.seats ?? []).map((s) => s.label);
+
+      lockRegistry.set(lockKeyFor(String(showId), userId), {
+        lockId: data.lock_id,
+        showId: String(showId),
+        numericShowId,
+        uiUserId: userId,
+        labels: labels.length ? labels : [...seatIds],
+        showSeatIds,
+        expiresAt: Number.isFinite(expiresAtMs) ? expiresAtMs : Date.now() + realTtl * 1000,
+        ttlSeconds: realTtl,
+      });
+
+      // Mirror the backend's own Redis key names into the drawer.
+      recordTelemetryKey(
+        `lockgroup:${data.lock_id}`,
+        JSON.stringify({ showId: numericShowId, userId: toBackendUserId(userId), showSeatIds }),
+        { ttlSeconds: realTtl, isLock: true },
+      );
+      for (const showSeatId of showSeatIds) {
+        recordTelemetryKey(`lock:show:${numericShowId}:seat:${showSeatId}`, data.lock_id, {
+          ttlSeconds: realTtl,
+          isLock: true,
+        });
+      }
+
+      notifySubscribers({
+        type: 'REDIS_LOCK_ACQUIRED',
+        message: `Redis SETNX Lock Acquired: ${(labels.length ? labels : seatIds).join(', ')} locked by ${userId} (TTL: ${realTtl}s)`,
+        userId,
+        showId: String(showId),
+        seatIds,
+        timestamp: new Date().toISOString(),
+      });
+
+      return {
+        success: true,
+        statusCode: 201,
+        message: `Successfully locked ${showSeatIds.length} seats in Redis!`,
+        userId,
+        showId: String(showId),
+        lockedSeatIds: [...seatIds],
+        ttlSeconds: realTtl,
+        expiresAt: Number.isFinite(expiresAtMs) ? expiresAtMs : Date.now() + realTtl * 1000,
+        lockId: data.lock_id,
+        provisionalTotal: data.provisional_total,
+        locks: showSeatIds.map((showSeatId, i) => ({
+          lockKey: `lock:show:${numericShowId}:seat:${showSeatId}`,
+          seatId: seatIds[i],
+          ttlSeconds: realTtl,
+        })),
+      };
+    } catch (err) {
+      // 409 (held by someone else) / 410 (show started) / 404 (unknown seats)
+      // are all folded into the mock's conflict shape, which BookingContext
+      // surfaces as the "Concurrency Lock Conflict (409)" toast.
+      const conflictedShowSeatIds = err.details?.seat_ids ?? [];
+      const conflictedLabels = conflictedShowSeatIds
+        .map((id) => index?.byShowSeatId.get(id))
+        .filter(Boolean);
+
+      return {
+        success: false,
+        statusCode: err.status || 409,
+        error: err.code || 'CONCURRENCY_LOCK_CONFLICT',
+        message: err.message,
+        conflictDetails: {
+          seatId: conflictedLabels[0] ?? seatIds[0],
+          seatIds: conflictedLabels.length ? conflictedLabels : [...seatIds],
+          lockedBy: FOREIGN_LOCK_OWNER,
+          reason: err.code,
+          details: err.details,
+        },
+      };
     }
-
-    delete redisCache.keys[`seats:show:${booking.showId}`];
-
-    notifySubscribers({
-      type: "BOOKING_CANCELLED_EVENT",
-      bookingId,
-      userId: booking.userId,
-      seatsReleased: booking.seats,
-      message: `Booking #${bookingId} cancelled. Seats ${booking.seats.join(", ")} released!`,
-      timestamp: new Date().toISOString()
-    });
-
-    return {
-      success: true,
-      bookingId,
-      status: "CANCELLED",
-      releasedSeats: booking.seats,
-      message: `Booking #${bookingId} cancelled and seats released!`
-    };
   },
 
+  /**
+   * API #4 — book. Sends the `lock_id` retained by `lockSeats`; without a live
+   * hold the backend rejects the request, so a missing registry entry is
+   * reported with the mock's lock-validation failure shape rather than a
+   * pointless round trip.
+   */
+  async bookTickets(userId = 'user_101', showId, seatIds = []) {
+    const hold = lockRegistry.get(lockKeyFor(String(showId), userId));
+    const numericShowId = hold?.numericShowId ?? (await resolveShowId(showId));
+
+    if (!hold || hold.expiresAt <= Date.now()) {
+      return {
+        success: false,
+        statusCode: 400,
+        error: 'INVALID_REDIS_LOCK',
+        message: 'Booking failed: your Redis seat hold has expired. Please select and lock your seats again.',
+        details: seatIds.map((seatId) => ({ seatId, reason: 'LOCK_EXPIRED_OR_NOT_FOUND' })),
+      };
+    }
+
+    // Book exactly the seats we are holding: the backend requires the request
+    // seats to match the hold exactly, and the URL's `?seats=` list can drift
+    // from the hold if the user edited it by hand.
+    const showSeatIds = hold.showSeatIds;
+
+    try {
+      const body = await request({
+        method: 'post',
+        url: '/bookings',
+        data: {
+          user_id: toBackendUserId(userId),
+          show_id: numericShowId,
+          seat_ids: showSeatIds,
+          lock_id: hold.lockId,
+        },
+      });
+
+      const data = body.data ?? {};
+      const labels = (data.seats ?? []).map((s) => s.label);
+
+      const booking = {
+        // The human-facing reference ("MBS-…") is what the ticket pass and
+        // MyBookings display, so it takes the `id` slot the mock used for
+        // "BK-849102". The numeric id needed by APIs #5/#6 rides along.
+        id: data.reference ?? String(data.id),
+        backendId: data.id,
+        userId,
+        showId: String(showId),
+        movieTitle: data.movie_title ?? '',
+        showTime: formatShowTime(data.starts_at),
+        screen: `${data.screen_name ?? 'Screen'} (${data.theater_name ?? ''})`.replace(' ()', ''),
+        seats: labels.length ? labels : [...hold.labels],
+        totalAmount: Math.round(Number(data.total_amount) || 0),
+        bookingTime: data.created_at ?? new Date().toISOString(),
+        status: data.status === 'confirmed' ? 'CONFIRMED' : String(data.status ?? '').toUpperCase(),
+      };
+
+      addToJournal(booking);
+
+      // The hold is consumed by a successful booking (the backend releases it
+      // after commit), so drop it and its telemetry keys immediately.
+      lockRegistry.delete(lockKeyFor(String(showId), userId));
+      forgetTelemetryKey(`lockgroup:${hold.lockId}`);
+      for (const showSeatId of showSeatIds) {
+        forgetTelemetryKey(`lock:show:${numericShowId}:seat:${showSeatId}`);
+      }
+      seatIndexByShow.delete(String(showId));
+
+      // API #6 — re-announce the confirmation on the real-time bus. Fire and
+      // forget: the booking is already durable and the socket event from the
+      // booking itself may well have arrived first (duplicates are deduped by
+      // event id in the socket handler).
+      request({ method: 'post', url: `/bookings/${data.id}/confirmation-event` }).catch((err) =>
+        console.warn('[api] confirmation-event replay failed:', err.code, err.message),
+      );
+
+      return {
+        success: true,
+        statusCode: 201,
+        booking,
+        message: 'Booking confirmed successfully and Redis locks released!',
+      };
+    } catch (err) {
+      console.error('[api] bookTickets failed:', err.code, err.message);
+      return {
+        success: false,
+        statusCode: err.status || 400,
+        error: err.code || 'BOOKING_FAILED',
+        message: err.message,
+        details: err.details,
+      };
+    }
+  },
+
+  /**
+   * API #5 — cancel. The UI passes the booking reference it rendered, so the
+   * numeric id is looked up in the local journal first.
+   */
+  async cancelBooking(bookingId) {
+    const entry = findJournalEntry(bookingId);
+    const numericId = entry?.backendId ?? toNumericId(bookingId);
+
+    if (!numericId) {
+      return {
+        success: false,
+        error: 'BOOKING_NOT_FOUND',
+        message: `No booking found with ID ${bookingId} in this browser's ticket wallet.`,
+      };
+    }
+
+    try {
+      const body = await request({ method: 'post', url: `/bookings/${numericId}/cancel` });
+      const data = body.data ?? {};
+      const labels = (data.booking?.seats ?? []).map((s) => s.label);
+      const releasedSeats = labels.length ? labels : (entry?.seats ?? []);
+
+      markLocalBookingStatus(numericId, 'CANCELLED', {
+        refundAmount: data.refund_amount,
+        refundPercent: data.refund_percent,
+      });
+
+      // Freed seats change the seat map, so drop the stale label index.
+      if (entry?.showId) seatIndexByShow.delete(String(entry.showId));
+
+      return {
+        success: true,
+        bookingId,
+        status: 'CANCELLED',
+        releasedSeats,
+        refundAmount: data.refund_amount,
+        refundPercent: data.refund_percent,
+        message: `Booking #${bookingId} cancelled. Seats ${releasedSeats.join(', ')} released — refund ₹${
+          data.refund_amount ?? 0
+        } (${data.refund_percent ?? 0}%).`,
+      };
+    } catch (err) {
+      // 422 = inside the no-refund window; 409 = already cancelled.
+      console.error('[api] cancelBooking failed:', err.code, err.message);
+      return { success: false, error: err.code, message: err.message, details: err.details };
+    }
+  },
+
+  /**
+   * Real-time events. Synchronous by contract (BookingContext returns the result
+   * straight from a `useEffect`), so the Socket.IO connection is opened lazily
+   * and the callback list is local.
+   */
   subscribeToEvents(callback) {
+    ensureSocket();
     eventSubscribers.push(callback);
     return () => {
       const idx = eventSubscribers.indexOf(callback);
@@ -575,70 +1241,144 @@ export const apiService = {
     };
   },
 
-  async getAIRecommendations(userId = "user_101") {
-    await delay(100);
+  /** API #7 — AI recommendations. */
+  async getAIRecommendations(userId = 'user_101') {
+    const backendUserId = toBackendUserId(userId);
+    const analyzedBookingsCount = readJournal().filter(
+      (b) => b.userId === userId && b.status === 'CONFIRMED',
+    ).length;
 
-    const userBookings = mockDB.bookings.filter(b => b.userId === userId && b.status === "CONFIRMED");
+    try {
+      const [body, { movies }] = await Promise.all([
+        request({ method: 'get', url: `/recommendations/${backendUserId}`, params: { limit: 6 } }),
+        loadCatalog().catch(() => ({ movies: [] })),
+      ]);
 
-    const recommendations = [
-      {
-        movie: mockDB.movies[2],
-        matchPercentage: 98,
-        aiTag: "Top Sci-Fi Match",
-        reason: "Based on your interest in Nolan films & high-demand IMAX Sci-Fi cinema trends.",
-        trendingCount: 420
-      },
-      {
-        movie: mockDB.movies[3],
-        matchPercentage: 95,
-        aiTag: "Trending #1 Today",
-        reason: "Over 850 users booked Dune 2 in the last 2 hours. Matches your preferred screen format (IMAX 3D).",
-        trendingCount: 850
-      },
-      {
-        movie: mockDB.movies[1],
-        matchPercentage: 89,
-        aiTag: "Crowd Favorite",
-        reason: "High concurrency booking volume in your city for weekend prime showtimes.",
-        trendingCount: 610
-      }
-    ];
+      const data = body.data ?? {};
+      const meta = body.meta ?? {};
+      const byId = new Map(movies.map((m) => [m.id, m]));
+
+      recordCacheMeta(meta, {
+        key: `cache:recommendations:user:${backendUserId}`,
+        snippet: `${data.count ?? 0} picks · ${data.strategy ?? 'hybrid'}`,
+        ttlSeconds: meta.ttl_seconds ?? null,
+      });
+
+      const recommendations = (data.recommendations ?? []).map((rec) => {
+        const signalKey = dominantSignal(rec.signals);
+        return {
+          // A FULL mapped movie: the card renders `movie.banner`, `movie.poster`,
+          // `movie.genre`, `movie.rating` and links to `/shows?movie=<id>`.
+          movie: byId.get(String(rec.movie_id)) ?? movieFromRecommendation(rec),
+          matchPercentage: Math.round(Number(rec.score ?? 0) * 100),
+          aiTag: SIGNAL_TAGS[signalKey] ?? 'Recommended For You',
+          reason: rec.reason ?? fallbackReason(rec, signalKey),
+          trendingCount: Math.round(Number(rec.signals?.trend?.trend_score ?? 0)),
+        };
+      });
+
+      return {
+        userId,
+        analyzedBookingsCount,
+        recommendations,
+        // Surfaces the real state of the LLM re-ranker. With no ANTHROPIC_API_KEY
+        // (the default) the backend still returns the algorithmic ranking and
+        // reports why, which is what gets shown instead of a fake model version.
+        aiModelVersion: meta.ai_enabled
+          ? `Claude ${meta.ai_model}`
+          : `SilverScreen-Hybrid (${meta.ai_fallback_reason ?? 'algorithmic'})`,
+        strategy: data.strategy,
+        weights: meta.weights,
+      };
+    } catch (err) {
+      console.error('[api] getAIRecommendations failed:', err.code, err.message);
+      return {
+        userId,
+        analyzedBookingsCount,
+        recommendations: [],
+        aiModelVersion: 'unavailable',
+      };
+    }
+  },
+
+  /**
+   * Derived Redis telemetry — NOT a backend call (see section 5). Synchronous:
+   * BookingContext and RedisMonitorDrawer call it without `await`.
+   */
+  getRedisStats() {
+    const now = Date.now();
+    const activeKeys = [];
+
+    for (const entry of telemetry.entries.values()) {
+      if (entry.createdAt < telemetry.purgedAt) continue;
+      const ttlSeconds = entry.expiresAt ? Math.round((entry.expiresAt - now) / 1000) : 0;
+      // An expired lock key is dropped by the 1s sweep; skip it in the meantime
+      // so the drawer never shows a hold that is already gone.
+      if (entry.isLock && entry.expiresAt && ttlSeconds <= 0) continue;
+
+      activeKeys.push({
+        key: entry.key,
+        valueSnippet: entry.value.slice(0, 45) + (entry.value.length > 45 ? '...' : ''),
+        ttlSeconds: Math.max(0, ttlSeconds),
+        isLock: entry.isLock,
+      });
+    }
+
+    // Holds taken by other sessions are only visible as a COUNT (API #2's
+    // `summary.locked`), never as individual keys, so they get one aggregate row.
+    for (const [showId, observed] of telemetry.observedLocks) {
+      if (observed <= 0) continue;
+      const ownHere = [...lockRegistry.values()]
+        .filter((l) => l.showId === showId && l.expiresAt > now)
+        .reduce((sum, l) => sum + l.showSeatIds.length, 0);
+      const foreign = observed - ownHere;
+      if (foreign <= 0) continue;
+
+      activeKeys.push({
+        key: `lock:show:${showId}:seat:* (other sessions)`,
+        valueSnippet: `${foreign} seat(s) held by another user`,
+        ttlSeconds: 0,
+        isLock: true,
+      });
+    }
 
     return {
-      userId,
-      analyzedBookingsCount: userBookings.length,
-      recommendations,
-      aiModelVersion: "SilverScreen-GenAI-v4.0"
+      stats: { hits: telemetry.stats.hits, misses: telemetry.stats.misses, locksCount: liveLockCount() },
+      activeKeys,
     };
   },
 
-  getRedisStats() {
-    const activeKeys = Object.keys(redisCache.keys).map(key => {
-      const ttlMs = redisCache.ttls[key] ? redisCache.ttls[key] - Date.now() : 0;
-      return {
-        key,
-        valueSnippet: redisCache.keys[key].substring(0, 45) + (redisCache.keys[key].length > 45 ? "..." : ""),
-        ttlSeconds: Math.max(0, Math.round(ttlMs / 1000)),
-        isLock: key.startsWith("lock:")
-      };
-    });
-
-    return { stats: redisCache.stats, activeKeys };
-  },
-
+  /**
+   * Resets the CLIENT telemetry view. It cannot and must not flush the server's
+   * Redis — no endpoint exists for that and adding one would be an eighth API.
+   * Live holds this browser owns keep working (their `lock_id` is still valid
+   * for checkout); they simply stop being listed until observed again.
+   */
   purgeRedisCache() {
-    redisCache.keys = {};
-    redisCache.ttls = {};
+    telemetry.purgedAt = Date.now();
+    telemetry.stats.hits = 0;
+    telemetry.stats.misses = 0;
+    telemetry.entries.clear();
+    telemetry.observedLocks.clear();
+    // Force API #1 to be re-fetched so the counters start from a real request.
+    catalogSnapshot.fetchedAt = 0;
+
     notifySubscribers({
-      type: "REDIS_PURGED",
-      message: "Redis Cache memory manually purged!",
-      timestamp: new Date().toISOString()
+      type: 'REDIS_PURGED',
+      message: 'Client Redis telemetry view reset. Server-side cache and locks are untouched.',
+      timestamp: new Date().toISOString(),
     });
+
     return { success: true };
   },
 
-  async getUserBookings(userId = "user_101") {
-    await delay(50);
-    return mockDB.bookings.filter(b => b.userId === userId);
-  }
+  /**
+   * Bookings made in THIS browser (see section 8). Returns a bare array — not an
+   * envelope — because MyBookings.jsx and Navbar.jsx consume it directly.
+   */
+  async getUserBookings(userId = 'user_101') {
+    return readJournal().filter((b) => b.userId === userId);
+  },
 };
+
+export default apiService;
