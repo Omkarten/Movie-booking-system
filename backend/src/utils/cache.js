@@ -1,4 +1,5 @@
 import { redis } from '../config/redis.js';
+import { MOVIE_CATEGORIES } from './constants.js';
 
 /**
  * Single source of truth for every Redis key the app touches. Keeping them here
@@ -6,7 +7,16 @@ import { redis } from '../config/redis.js';
  * it is visible against this list.
  */
 export const keys = {
-  catalog: () => 'cache:catalog:movies-shows',
+  /**
+   * The catalog is filtered by category in SQL, so it needs one entry per shelf
+   * plus the unfiltered one — five keys, a fixed set, not the combinatorial
+   * explosion that keying on city/language/genre/date would produce. Those four
+   * stay in-memory filters over the same cached payload.
+   */
+  catalog: (category = null) =>
+    category ? `cache:catalog:movies-shows:${category}` : 'cache:catalog:movies-shows',
+  /** Every catalog variant a booking or cancellation has to invalidate. */
+  catalogAll: () => [keys.catalog(), ...MOVIE_CATEGORIES.map((c) => keys.catalog(c))],
   showSeats: (showId) => `cache:show:${showId}:seats`,
   seatLock: (showId, showSeatId) => `lock:show:${showId}:seat:${showSeatId}`,
   lockGroup: (lockId) => `lockgroup:${lockId}`,

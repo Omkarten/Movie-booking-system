@@ -71,9 +71,13 @@ async function afterCommit(label, fn) {
   }
 }
 
-/** Both writes change what API 1 and API 2 report, so both keys must go. */
+/**
+ * Both writes change what API 1 and API 2 report, so both keys must go. The
+ * catalog is cached per category shelf, and a seat count moving changes every
+ * shelf the movie could appear on, so all catalog variants are dropped.
+ */
 function bustSeatCaches(showId) {
-  return invalidate(keys.showSeats(showId), keys.catalog());
+  return invalidate(keys.showSeats(showId), ...keys.catalogAll());
 }
 
 function assertShowIsBookable(show, showId) {

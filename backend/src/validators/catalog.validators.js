@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MOVIE_CATEGORIES } from '../utils/constants.js';
+
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /**
@@ -24,6 +26,10 @@ export const listMoviesQuerySchema = z.object({
   city: z.string().trim().min(1).max(80).optional(),
   language: z.string().trim().min(1).max(60).optional(),
   genre: z.string().trim().min(1).max(60).optional(),
+  // Closed set, so it is an enum rather than a free string: an unknown shelf is
+  // a client bug and should 400, not quietly return an empty catalog. Constrained
+  // here it is also safe to hand straight to the SQL filter and the cache key.
+  category: z.enum(MOVIE_CATEGORIES).optional(),
   date: z
     .string()
     .trim()

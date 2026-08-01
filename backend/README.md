@@ -60,9 +60,13 @@ Plus `GET /health`, which is infrastructure rather than an assignment API.
 
 ### 1. `GET /api/movies`
 
-Optional filters: `?city=&language=&genre=&date=YYYY-MM-DD`. `language`/`genre` accept or reject a whole movie; `city`/`date` prune each movie's nested `shows`, and a movie left with no shows drops out.
+Optional filters: `?city=&language=&genre=&category=&date=YYYY-MM-DD`. `language`/`genre`/`category` accept or reject a whole movie; `city`/`date` prune each movie's nested `shows`, and a movie left with no shows drops out.
 
-The entire catalog is cached under a **single** Redis key and filters are applied in memory afterwards. Caching per filter combination would fragment the cache combinatorially and make invalidation-on-booking impossible to express as one key delete. `meta.cached` reports whether the response came from Redis.
+`category` is one of `NOW_SHOWING | UPCOMING | MUST_WATCH | TIMELESS_CLASSIC` — the merchandising shelves the UI groups by. Anything else is a 400 rather than an empty list. **Only `NOW_SHOWING` titles have shows**; the other three shelves are browse-only and come back with `shows: []`, which is also why the recommender (whose candidate pool is "has an upcoming show") only ever recommends from that shelf.
+
+Each movie carries `director`, `cast` (a string array) and `category`. The `cast` key is stored as `movies.cast_members` — `CAST` is a reserved word in SQL — and aliased back on the way out.
+
+city/language/genre/date are applied in memory over a **single** cached catalog payload: caching per combination of those would fragment the cache combinatorially. `category` is the one exception and is pushed into SQL, because it *partitions* the catalog — four values, exactly one per movie — so it costs a fixed five Redis keys rather than a combinatorial fan-out, and lets Postgres serve one shelf from an index instead of building all ~85 movies with their shows to discard most. A booking or cancellation drops all five (`keys.catalogAll()`). `meta.cached` reports whether the response came from Redis.
 
 ### 2. `GET /api/shows/:showId/seats`
 

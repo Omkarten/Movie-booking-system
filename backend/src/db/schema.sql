@@ -28,6 +28,15 @@ CREATE TABLE movies (
   rating        NUMERIC(3,1) NOT NULL DEFAULT 0 CHECK (rating >= 0 AND rating <= 10),
   poster_url    TEXT,
   release_date  DATE NOT NULL,
+  director      TEXT NOT NULL DEFAULT '',
+  -- Deliberately NOT named `cast`: that is a reserved word in SQL and every
+  -- reference would need quoting. The API aliases it back to `cast` on the way
+  -- out (see movie.model.js) so the client contract stays natural.
+  cast_members  TEXT[] NOT NULL DEFAULT '{}',
+  -- Merchandising shelf the frontend groups by. Only NOW_SHOWING titles are
+  -- expected to have shows; the other three are browse-only.
+  category      TEXT NOT NULL DEFAULT 'NOW_SHOWING'
+                CHECK (category IN ('NOW_SHOWING', 'UPCOMING', 'MUST_WATCH', 'TIMELESS_CLASSIC')),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -105,6 +114,11 @@ CREATE TABLE booking_seats (
 CREATE UNIQUE INDEX booking_seats_one_active_per_seat
   ON booking_seats (show_seat_id)
   WHERE active;
+
+-- The catalog query filters on category in SQL (API 1 `?category=`), and the
+-- four values partition the whole table, so this is what keeps that a scan of
+-- one shelf rather than of everything.
+CREATE INDEX idx_movies_category ON movies (category);
 
 CREATE INDEX idx_shows_movie ON shows (movie_id);
 CREATE INDEX idx_shows_starts_at ON shows (starts_at);

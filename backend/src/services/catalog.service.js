@@ -64,14 +64,22 @@ function showMatches(show, { city, date }) {
 /**
  * API 1 — every movie with its upcoming shows.
  *
- * The whole catalog lives under ONE cache key and the filters are applied in
- * memory afterwards. Keying the cache per filter combination would fragment it
- * into a combinatorial number of entries — worse hit rate, and invalidation on
- * booking/cancellation could no longer be expressed as a single key delete.
+ * city/language/genre/date are applied in memory over ONE cached payload:
+ * keying the cache on those combinations would fragment it into a
+ * combinatorial number of entries — worse hit rate, and invalidation on
+ * booking/cancellation could no longer be expressed as a small key list.
+ *
+ * `category` is the exception, and is pushed into SQL instead. It partitions
+ * the catalog (exactly one value per movie, four values total), so it yields a
+ * fixed five cache entries rather than a combinatorial fan-out, and the
+ * database can serve a shelf from an index instead of the API materialising all
+ * ~85 movies with their shows just to throw most of them away.
  */
 export async function getCatalog(filters = {}) {
-  const { data, cached: isCached } = await cached(keys.catalog(), env.cacheTtlCatalog, async () => {
-    const movies = await listMoviesWithShows();
+  const category = filters.category ?? null;
+
+  const { data, cached: isCached } = await cached(keys.catalog(category), env.cacheTtlCatalog, async () => {
+    const movies = await listMoviesWithShows({ category });
     return movies.map(withDerivedAvailability);
   });
 

@@ -64,9 +64,31 @@ async function main() {
   check('returns movies', movies.length > 0, `count=${movies.length}`);
   check('movies carry nested shows', movies.some((m) => (m.shows ?? []).length > 0));
 
+  check('movies carry director/cast/category', movies.every(
+    (m) => typeof m.director === 'string' && Array.isArray(m.cast) && typeof m.category === 'string',
+  ), `sample=${JSON.stringify({ director: movies[0]?.director, cast: movies[0]?.cast, category: movies[0]?.category })}`);
+
   const second = await api('GET', '/api/movies');
   check('second call served from Redis cache', second.body?.meta?.cached === true,
     `meta=${JSON.stringify(second.body?.meta)}`);
+
+  // The category filter runs in SQL against its own cache key, so it needs its
+  // own round trip rather than riding on the unfiltered payload above.
+  const classics = await api('GET', '/api/movies?category=TIMELESS_CLASSIC');
+  const classicList = Array.isArray(classics.body?.data) ? classics.body.data : [];
+  check('?category= filters the shelf', classics.status === 200 && classicList.length > 0
+    && classicList.every((m) => m.category === 'TIMELESS_CLASSIC'),
+    `status=${classics.status} count=${classicList.length}`);
+  check('non-NOW_SHOWING shelves are not bookable', classicList.every((m) => (m.shows ?? []).length === 0));
+
+  const upcoming = await api('GET', '/api/movies?category=NOW_SHOWING');
+  const nowShowing = Array.isArray(upcoming.body?.data) ? upcoming.body.data : [];
+  check('NOW_SHOWING shelf has showtimes', nowShowing.length > 0
+    && nowShowing.every((m) => (m.shows ?? []).length > 0), `count=${nowShowing.length}`);
+
+  const badShelf = await api('GET', '/api/movies?category=TOP_RATED');
+  check('unknown category is rejected, not silently empty', badShelf.status === 400,
+    `got ${badShelf.status}`);
 
   const showId = movies.flatMap((m) => m.shows ?? []).find((s) => Number(s.available_seats) > 3)?.id;
   if (!showId) {
